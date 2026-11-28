@@ -22,6 +22,10 @@ public final class StructureInteriorDressing {
             case "hollow_crypt" -> surfaceY - 24;
             case "mining_operation" -> surfaceY - 18;
             case "subterranean_complex" -> surfaceY - 26;
+            case "first_expedition_station" -> surfaceY - 4;
+            case "pre_village_ruin" -> surfaceY - 34;
+            case "impossible_cartography_site" -> surfaceY - 18;
+            case "strata_archive" -> surfaceY - 38;
             default -> surfaceY;
         };
 
@@ -30,7 +34,9 @@ public final class StructureInteriorDressing {
             case "research_facility", "bunker", "forgotten_station" -> 14;
             case "archive", "hollow_crypt", "apostle_cathedral" -> 12;
             case "shrine", "null_chamber", "boundary_monument" -> 9;
-            case "mining_operation", "subterranean_complex" -> 16;
+            case "mining_operation", "subterranean_complex", "strata_archive" -> 16;
+            case "first_expedition_station", "impossible_cartography_site" -> 14;
+            case "pre_village_ruin" -> 12;
             case "ranger_station", "observation_tower", "ruined_settlement" -> 18;
             default -> 8;
         };
@@ -114,6 +120,31 @@ public final class StructureInteriorDressing {
                     case 5 -> Blocks.MOSS_CARPET.defaultBlockState();
                     case 6 -> Blocks.DEAD_BUSH.defaultBlockState();
                     default -> Blocks.LANTERN.defaultBlockState();
+                };
+                case "pre_village_ruin" -> switch (random.nextInt(6)) {
+                    case 0 -> Blocks.TUFF_BRICKS.defaultBlockState();
+                    case 1 -> Blocks.CHISELED_TUFF_BRICKS.defaultBlockState();
+                    case 2 -> Blocks.CALCITE.defaultBlockState();
+                    case 3 -> Blocks.COBWEB.defaultBlockState();
+                    case 4 -> Blocks.CHAIN.defaultBlockState();
+                    default -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+                };
+                case "first_expedition_station", "impossible_cartography_site" -> switch (random.nextInt(7)) {
+                    case 0 -> Blocks.COPPER_BLOCK.defaultBlockState();
+                    case 1 -> Blocks.CARTOGRAPHY_TABLE.defaultBlockState();
+                    case 2 -> Blocks.COBWEB.defaultBlockState();
+                    case 3 -> Blocks.REDSTONE_LAMP.defaultBlockState();
+                    case 4 -> Blocks.BARREL.defaultBlockState();
+                    case 5 -> Blocks.CAULDRON.defaultBlockState();
+                    default -> Blocks.LANTERN.defaultBlockState();
+                };
+                case "strata_archive" -> switch (random.nextInt(6)) {
+                    case 0 -> Blocks.BOOKSHELF.defaultBlockState();
+                    case 1 -> Blocks.LECTERN.defaultBlockState();
+                    case 2 -> Blocks.TUFF_BRICKS.defaultBlockState();
+                    case 3 -> Blocks.COBWEB.defaultBlockState();
+                    case 4 -> Blocks.CHAIN.defaultBlockState();
+                    default -> Blocks.SOUL_LANTERN.defaultBlockState();
                 };
                 case "hollow_crypt" -> switch (random.nextInt(6)) {
                     case 0 -> Blocks.BONE_BLOCK.defaultBlockState();
