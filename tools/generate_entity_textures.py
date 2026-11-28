@@ -367,6 +367,62 @@ def generate(name, palette, index):
         line(pixels, 11, 13, 12, 16, palette[0])
         for x in (20,25,30,35): line(pixels,x,18,x-2,33,palette[3])
 
+    family = {
+        "null":"eldritch","fear":"eldritch","death":"humanoid","almighty":"heavy",
+        "null_apostle":"eldritch","cave_jar":"arthropod","stalker":"humanoid",
+        "observer":"eldritch","hunter":"predator","burrower":"arthropod",
+        "mimic":"humanoid","stillborn_statue":"heavy","agitated_one":"humanoid",
+        "lurker":"predator","howler":"predator","dredge":"predator","pilgrim":"humanoid",
+        "ceiling_dweller":"arthropod","colossus":"heavy","nightmare_watcher":"eldritch",
+        "nightmare_hound":"predator","nightmare_wardened":"heavy",
+        "nightmare_false_survivor":"humanoid","nightmare_unbound":"eldritch"
+    }[name]
+    surface = palette[1]
+    highlight = palette[3]
+    dark = palette[0]
+    if family == "arthropod":
+        for row in (22, 28, 35, 42):
+            line(pixels, 18, row, 45, row + (index % 3) - 1, dark)
+            line(pixels, 19, row + 1, 44, row + (index % 3), highlight)
+        for x in (21, 27, 34, 41):
+            line(pixels, x, 21, x + (index % 2), 44, surface)
+            rect(pixels, x + 1, 25 + (x % 3), x + 2, 26 + (x % 3), dark)
+    elif family == "predator":
+        for x in (19, 23, 28, 34, 40, 45):
+            bend = (x % 4) - 1
+            line(pixels, x, 22, x + bend, 32, dark)
+            line(pixels, x + bend, 32, x + bend + 2, 44, highlight if x % 2 else surface)
+        for y in (24, 37, 43):
+            line(pixels, 20, y, 30 + index % 7, y - 2, surface)
+            line(pixels, 32, y + 2, 44, y - 1, dark)
+    elif family == "heavy":
+        for x, y in ((19,22),(31,20),(42,24),(22,38),(36,42),(46,35)):
+            line(pixels, x, y, x + 3, y + 4, dark)
+            line(pixels, x + 3, y + 4, x + 1, y + 8, highlight)
+            rect(pixels, x + 4, y + 2, x + 5, y + 3, surface)
+        for y in (27, 34, 43):
+            line(pixels, 19, y, 44, y + (index % 3) - 1, dark)
+            line(pixels, 20, y + 1, 42, y + (index % 3), surface)
+    elif family == "eldritch":
+        for x, y in ((20,21),(27,35),(38,22),(43,39),(31,44)):
+            line(pixels, x, y, x + 2, y + 5, dark)
+            line(pixels, x + 2, y + 5, x - 1, y + 11, highlight)
+            rect(pixels, x - 1, y + 5, x, y + 7, palette[4])
+        for x in (23, 35, 44):
+            line(pixels, x, 20, x + 2, 28, surface)
+            line(pixels, x + 2, 28, x - 1, 37, dark)
+    else:
+        for x in (20, 25, 31, 37, 43):
+            line(pixels, x, 22, x + (index % 3) - 1, 34, dark)
+            line(pixels, x + (index % 3) - 1, 34, x + 2, 45, highlight)
+        for y in (26, 38):
+            line(pixels, 19, y, 29, y + 2, surface)
+            line(pixels, 34, y + 1, 45, y - 1, dark)
+    for scar in range(5):
+        sx = 19 + ((index * 7 + scar * 11) % 27)
+        sy = 20 + ((index * 5 + scar * 7) % 27)
+        line(pixels, sx, sy, sx + (scar % 3) - 1, sy + 3 + (scar % 2), palette[2 if scar % 2 else 0])
+
     sclera = palette[4] if name not in ("fear", "null", "null_apostle", "observer") else palette[3]
     iris = palette[2] if name not in ("observer", "fear") else palette[1]
     pupil = palette[0]
