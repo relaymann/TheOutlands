@@ -207,6 +207,10 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
                 0.84F + getRandom().nextFloat() * 0.28F);
         if (step != null) playSound(step, volume * 0.48F,
                 0.9F + getRandom().nextFloat() * 0.2F);
+        if (getRandom().nextFloat() < 0.38F) {
+            playSound(OutlandsSounds.creatureSecondary(creatureId()), volume * 0.62F,
+                    0.86F + getRandom().nextFloat() * 0.3F);
+        }
         movementSoundCooldown = 22 + getRandom().nextInt(22);
     }
 
