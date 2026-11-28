@@ -17,7 +17,7 @@ STRUCTURE = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/OutlandsStr
 BASE_STRUCTURES = {"cabin","tower","bunker","shrine","observatory","archive","research_facility",
 "apostle_cathedral","forsaken_settlement","last_outpost","forgotten_station","null_chamber",
 "hollow_crypt","boundary_monument","first_expedition_station","pre_village_ruin",
-"impossible_cartography_site","strata_archive"}
+"impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station"}
 NIGHTMARE_STRUCTURES = {"nightmare_containment","blood_moon_shrine","nightmare_outpost","black_site","nightmare_signal_hollow"}
 EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex"}
 STRUCTURES = BASE_STRUCTURES | NIGHTMARE_STRUCTURES | EXPLORATION_STRUCTURES
