@@ -11,7 +11,8 @@ class OutlandsStructureSelectionTest {
             "last_outpost", "forgotten_station", "null_chamber", "hollow_crypt",
             "boundary_monument", "ranger_station", "mining_operation", "ruined_settlement",
             "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
-            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive");
+            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive",
+            "orb_field_office", "orb_signal_station");
 
     @Test
     void minimumDistanceAndDisabledFrequencyRejectSites() {
