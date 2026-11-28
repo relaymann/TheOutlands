@@ -1423,5 +1423,197 @@
         "volume": 0.86
       }
     ]
+  },
+  "creature_secondary_null": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_null",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_fear": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_fear",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_death": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_death",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_almighty": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_almighty",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_null_apostle": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_null_apostle",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_cave_jar": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_cave_jar",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_stalker": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_stalker",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_observer": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_observer",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_hunter": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_hunter",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_burrower": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_burrower",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_mimic": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_mimic",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_stillborn_statue": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_stillborn_statue",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_agitated_one": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_agitated_one",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_lurker": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_lurker",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_howler": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_howler",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_dredge": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_dredge",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_pilgrim": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_pilgrim",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_ceiling_dweller": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_ceiling_dweller",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_colossus": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_colossus",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_nightmare_watcher": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_nightmare_watcher",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_nightmare_hound": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_nightmare_hound",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_nightmare_wardened": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_nightmare_wardened",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_nightmare_false_survivor": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_nightmare_false_survivor",
+        "volume": 0.42
+      }
+    ]
+  },
+  "creature_secondary_nightmare_unbound": {
+    "sounds": [
+      {
+        "name": "theoutlands:creature_secondary_nightmare_unbound",
+        "volume": 0.42
+      }
+    ]
   }
 }
