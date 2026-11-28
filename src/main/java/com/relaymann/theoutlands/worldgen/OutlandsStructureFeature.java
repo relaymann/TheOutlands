@@ -247,6 +247,10 @@ public final class OutlandsStructureFeature {
         p(l,ox+16,floor+1,oz+23,Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
         p(l,ox+30,floor+1,oz+23,Blocks.BARREL.defaultBlockState());
         p(l,ox+23,floor+1,oz+15,Blocks.CAULDRON.defaultBlockState());
+        for(int yy=floor-1;yy>=surface-13;yy--) {
+            for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++) air(l,ox+23+dx,yy,oz+23+dz);
+            p(l,ox+23,yy,oz+23,Blocks.CHAIN.defaultBlockState());
+        }
         chest(l,ox+23,floor+1,oz+31,"theoutlands:structures/orb_field_office",r);
     }
 
