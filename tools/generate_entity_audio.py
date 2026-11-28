@@ -457,6 +457,17 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
             burst = math.exp(-t*12)
             value = fade(t,d,.002,.23)*(.34*low*burst + .23*mid*math.exp(-t*19)
                     + .15*high*math.exp(-t*28) + .2*fall*burst)
+        elif layer == "secondary":
+            rattle = 0.0
+            interval = .12 if pulse_rate > 1.0 else .19
+            for index, at in enumerate((.025, interval, interval*2.15, interval*3.0)):
+                local = t-at
+                if 0 <= local < .12:
+                    frequency = base*(2.4 + index*.72)
+                    rattle += (.19 + roughness*.12)*math.sin(2*math.pi*frequency*local)*math.exp(-local*(22+index*8))
+            scrape = math.sin(2*math.pi*(base*.38)*t + 1.2*math.sin(2*math.pi*3.7*t))
+            value = fade(t,d,.001,.3)*(rattle + roughness*.2*mid*math.exp(-t*4.5)
+                    + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3))
         else:
             fall = math.sin(2*math.pi*(base*t - base*.34*t*t/d))
             beating = math.sin(2*math.pi*(pulse_rate*.62)*t+.5)
@@ -473,5 +484,6 @@ for creature, profile in CREATURE_AUDIO_PROFILES.items():
     creature_layer(creature, "attack", base, roughness, .92 + weight*.1, pulse_rate)
     creature_layer(creature, "hurt", base, roughness, .68 + weight*.08, pulse_rate)
     creature_layer(creature, "death", base, roughness, 2.1 + weight*.2, pulse_rate)
+    creature_layer(creature, "secondary", base, roughness, .62 + weight*.06, pulse_rate)
 
 print("Generated original Outlands entity, structure, and creature-layer sound effects in", OUT)
