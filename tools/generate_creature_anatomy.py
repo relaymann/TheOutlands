@@ -546,9 +546,9 @@ def enhance_motion(entity, action, clip, additions):
         jaw_track = (0, jaw*.25, jaw*.7, jaw*.18, jaw*.5, jaw*.08, 0)
 
     def write(bone, channel, values):
-        if bone not in bones or len(values) != len(ratios):
+        if len(values) != len(ratios):
             return
-        bones[bone][channel] = {
+        bones.setdefault(bone, {})[channel] = {
             str(round(duration * ratio, 3)): list(value) if isinstance(value, tuple) else [float(value), 0, 0]
             for ratio, value in zip(ratios, values)
         }
