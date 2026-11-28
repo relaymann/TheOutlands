@@ -17,7 +17,7 @@ def main():
     generator = (ROOT / "tools/generate_entity_audio.py").read_text(encoding="utf-8")
     for layer in LAYERS:
         assert f'registerCreatureLayer("{layer}")' in registry, f"Missing sound registration layer: {layer}"
-        assert f"creature_{layer}_" in generator, f"Missing audio generator layer: {layer}"
+        assert 'creature_layer(creature, "' + layer + '"' in generator, f"Missing audio generator layer: {layer}"
     for name in IDS:
         assert f'"{name}"' in registry, f"Missing registry entry: {name}"
         for layer in LAYERS:
