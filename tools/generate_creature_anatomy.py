@@ -416,6 +416,160 @@ def sculpt(e, rig):
     additions.extend(boss_shapes.get(e, []))
     return additions
 
+MOTION = {
+    "null": (22, -8, 18, 36, 24, 24, 70, 1.2),
+    "fear": (12, -11, 26, 22, 12, 34, 54, 0.7),
+    "death": (18, 12, 9, 30, 18, 26, 62, 1.1),
+    "almighty": (14, -16, 8, 44, 14, 12, 82, 2.0),
+    "null_apostle": (17, -7, 16, 32, 17, 22, 66, 1.0),
+    "cave_jar": (28, 22, 8, 25, 32, 10, 78, 0.5),
+    "stalker": (20, 24, 13, 42, 19, 30, 72, 0.8),
+    "observer": (10, -4, 22, 18, 8, 38, 26, 0.6),
+    "hunter": (30, 28, 10, 48, 38, 24, 78, 0.8),
+    "burrower": (34, 32, 7, 52, 40, 16, 86, 0.7),
+    "mimic": (18, 4, 20, 38, 18, 31, 82, 0.9),
+    "stillborn_statue": (9, 5, 5, 30, 12, 18, 38, 1.4),
+    "agitated_one": (27, 20, 24, 52, 28, 28, 84, 1.0),
+    "lurker": (17, 30, 16, 34, 20, 22, 76, 0.6),
+    "howler": (24, 19, 14, 43, 30, 25, 88, 1.0),
+    "dredge": (25, 26, 21, 45, 33, 29, 92, 0.6),
+    "pilgrim": (13, 8, 7, 21, 14, 18, 56, 0.8),
+    "ceiling_dweller": (31, 35, 28, 46, 42, 34, 80, 0.5),
+    "colossus": (10, -12, 5, 38, 12, 10, 52, 2.6),
+    "nightmare_watcher": (15, -5, 24, 28, 12, 42, 40, 0.8),
+    "nightmare_hound": (32, 31, 12, 54, 42, 26, 86, 0.7),
+    "nightmare_wardened": (12, -13, 6, 40, 15, 12, 58, 2.1),
+    "nightmare_false_survivor": (19, 6, 18, 35, 17, 32, 74, 0.8),
+    "nightmare_unbound": (29, -8, 30, 58, 26, 40, 96, 1.2)
+}
+
+def enhance_motion(entity, action, clip, additions):
+    stride, lean, twist, arm, leg, head, jaw, bob = MOTION[entity]
+    duration = float(clip.get("animation_length", 1.0))
+    bones = clip.setdefault("bones", {})
+    if action == "idle":
+        ratios = (0.0, 0.14, 0.32, 0.49, 0.68, 0.86, 1.0)
+        body_pitch = (0, -lean*.12, lean*.08, lean*.2, -lean*.08, lean*.1, 0)
+        body_roll = (0, twist*.18, -twist*.25, twist*.12, -twist*.1, twist*.18, 0)
+        body_pos = ((0,0,0),(0,-bob*.22,0),(0,-bob*.08,0),(0,bob*.12,0),(0,-bob*.16,0),(0,-bob*.05,0),(0,0,0))
+        head_pitch = (0, head*.08, -head*.12, head*.18, -head*.07, head*.12, 0)
+        head_yaw = (0, head*.45, -head*.6, head*.28, -head*.32, head*.2, 0)
+        left_arm = (arm*.16, arm*.24, arm*.11, arm*.28, arm*.14, arm*.2, arm*.16)
+        right_arm = (arm*.12, arm*.17, arm*.26, arm*.1, arm*.2, arm*.13, arm*.12)
+        left_leg = (leg*.05, leg*.12, leg*.04, leg*.08, leg*.03, leg*.07, leg*.05)
+        right_leg = (leg*.08, leg*.03, leg*.09, leg*.04, leg*.1, leg*.05, leg*.08)
+        jaw_track = (0, jaw*.025, 0, jaw*.07, jaw*.015, jaw*.045, 0)
+    elif action in ("walk", "sprint"):
+        ratios = (0.0, 0.14, 0.29, 0.43, 0.57, 0.79, 1.0)
+        pace = 1.0 if action == "walk" else 1.48
+        s = stride * pace
+        a = arm * pace
+        l = leg * pace
+        gait = (-1, -.35, 1, .28, -1, .45, -1)
+        bounce = (0, .65, .1, 1, 0, .55, 0)
+        body_pitch = tuple(lean*pace + v*3.0*pace for v in (0.12, -.08, .1, -.12, .12, -.04, .12))
+        body_roll = tuple(twist*v*.48 for v in gait)
+        body_pos = tuple((0, -bob*v*(1.25 if action == "sprint" else .72), 0) for v in bounce)
+        head_pitch = tuple(-lean*.34 - v*head*.12 for v in (0, .25, -.15, .35, -.1, .18, 0))
+        head_yaw = tuple(-twist*v*.22 for v in gait)
+        crawler = entity in ("burrower","dredge","ceiling_dweller","nightmare_hound","lurker","cave_jar")
+        if crawler:
+            left_arm = tuple(-a*.9 + v*a*.65 for v in gait)
+            right_arm = tuple(-a*.75 - v*a*.72 for v in gait)
+            left_leg = tuple(l*v*.55 for v in gait)
+            right_leg = tuple(-l*v*.58 for v in gait)
+        else:
+            left_arm = tuple(-a*v*.72 for v in gait)
+            right_arm = tuple(a*v*.76 for v in gait)
+            left_leg = tuple(l*v*.78 for v in gait)
+            right_leg = tuple(-l*v*.82 for v in gait)
+        jaw_track = tuple(jaw*(.025 + .018*abs(v)) for v in gait)
+    elif action == "attack":
+        ratios = (0.0, 0.13, 0.29, 0.43, 0.56, 0.78, 1.0)
+        heavy = entity in ("almighty","colossus","stillborn_statue","nightmare_wardened")
+        bite = entity in ("hunter","burrower","cave_jar","howler","dredge","nightmare_hound","mimic","nightmare_unbound")
+        body_pitch = (0, -lean*.45, lean*.92, lean*.42, -lean*.34, lean*.16, 0)
+        body_roll = (0, -twist*.4, twist*.62, -twist*.24, twist*.18, -twist*.08, 0)
+        body_pos = ((0,0,0),(0,-bob*.45,0),(0,bob*.28,0),(0,-bob*.7,0),(0,bob*.32,0),(0,-bob*.08,0),(0,0,0))
+        head_pitch = (0, head*.36, -head*.8, head*.34, -head*.24, head*.1, 0)
+        head_yaw = (0, -twist*.22, twist*.55, -twist*.18, twist*.12, 0, 0)
+        if heavy:
+            left_arm = (0, -arm*.72, -arm*1.22, arm*.9, arm*.45, arm*.12, 0)
+            right_arm = (0, -arm*.78, -arm*1.18, arm*.82, arm*.39, arm*.1, 0)
+        elif bite:
+            left_arm = (0, -arm*.18, -arm*.75, -arm*1.12, -arm*.28, arm*.08, 0)
+            right_arm = (0, -arm*.14, -arm*.68, -arm*1.02, -arm*.24, arm*.06, 0)
+        else:
+            left_arm = (0, -arm*.42, -arm*1.2, arm*.48, arm*.18, -arm*.08, 0)
+            right_arm = (0, -arm*.18, -arm*.62, arm*1.06, arm*.34, -arm*.04, 0)
+        left_leg = (0, leg*.12, -leg*.28, leg*.42, -leg*.12, 0, 0)
+        right_leg = (0, -leg*.1, leg*.22, -leg*.36, leg*.14, 0, 0)
+        jaw_track = (0, jaw*.12, jaw, jaw*.68, jaw*.22, jaw*.08, 0)
+    else:
+        ratios = (0.0, 0.1, 0.25, 0.43, 0.66, 0.84, 1.0)
+        body_pitch = (0, -lean*.35, lean*.8, lean*1.15, lean*.55, lean*.24, lean*.2)
+        body_roll = (0, twist*.18, -twist*.6, twist*.85, -twist*.24, twist*.12, twist*.1)
+        body_pos = ((0,0,0),(0,-bob*.3,0),(0,-bob*.55,0),(0,-bob*1.2,0),(0,-bob*1.35,0),(0,-bob*1.38,0),(0,-bob*1.4,0))
+        head_pitch = (0, head*.25, -head*.65, head*.72, head*.48, head*.34, head*.32)
+        head_yaw = (0, twist*.3, -twist*.65, twist*.95, -twist*.32, twist*.12, twist*.1)
+        left_arm = (0, -arm*.25, -arm*.86, arm*.42, arm*.18, arm*.1, arm*.08)
+        right_arm = (0, arm*.12, -arm*.72, arm*.5, -arm*.26, arm*.08, arm*.06)
+        left_leg = (0, leg*.12, -leg*.36, leg*.52, leg*.16, leg*.08, leg*.06)
+        right_leg = (0, -leg*.08, leg*.28, -leg*.45, leg*.12, leg*.05, leg*.04)
+        jaw_track = (0, jaw*.25, jaw*.7, jaw*.18, jaw*.5, jaw*.08, 0)
+
+    def write(bone, channel, values):
+        if bone not in bones or len(values) != len(ratios):
+            return
+        bones[bone][channel] = {
+            str(round(duration * ratio, 3)): list(value) if isinstance(value, tuple) else [float(value), 0, 0]
+            for ratio, value in zip(ratios, values)
+        }
+
+    write("body", "rotation", tuple((body_pitch[i], 0, body_roll[i]) for i in range(len(ratios))))
+    write("body", "position", body_pos)
+    write("head", "rotation", tuple((head_pitch[i], head_yaw[i], twist*.08*((i%2)*2-1)) for i in range(len(ratios))))
+    write("left_arm", "rotation", tuple((left_arm[i], 0, -arm*.16) for i in range(len(ratios))))
+    write("right_arm", "rotation", tuple((right_arm[i], 0, arm*.16) for i in range(len(ratios))))
+    write("left_leg", "rotation", tuple((left_leg[i], 0, 0) for i in range(len(ratios))))
+    write("right_leg", "rotation", tuple((right_leg[i], 0, 0) for i in range(len(ratios))))
+    write("jaw", "rotation", tuple((jaw_track[i], 0, 0) for i in range(len(ratios))))
+    write("spine", "rotation", tuple((body_pitch[i]*.58, 0, body_roll[i]*.7) for i in range(len(ratios))))
+    if "tail" in bones:
+        tail_amp = stride*.72 if action in ("walk","sprint") else twist*1.5
+        tail = tuple((tail_amp*v, 0, tail_amp*.18*((i%2)*2-1)) for i, v in enumerate((-0.15,.4,-.2,.65,-.4,.25,-.15)))
+        write("tail", "rotation", tail)
+
+    profile_seed = sum(ord(char) for char in entity) % 13
+    for part in additions:
+        name = part["name"]
+        local = name.lower()
+        side = -1 if any(token in local for token in ("left","_l","_0","_2")) else 1
+        detail = 1.0 + profile_seed*.025
+        if any(token in local for token in ("eye","lens","optic")):
+            values = (0, -22*side, 17*side, -12*side, 24*side, -7*side, 0)
+        elif action == "idle":
+            amp = (5.5 if any(token in local for token in ("tendril","cord","cable","tail","robe","sac","gill","mantle","hood")) else 2.1) * detail
+            values = (0, amp*side, -amp*.55, amp*.82*side, -amp*.35, amp*.42*side, 0)
+        elif action in ("walk","sprint"):
+            amp = (12 if action == "walk" else 20) * detail
+            if any(token in local for token in ("finger","claw","hook","tarsus","blade","sickle","spur")):
+                amp *= 1.2
+            if any(token in local for token in ("tail","gill","tendril","robe","sac","mantle")):
+                amp *= 1.12
+            values = tuple(amp*v*side for v in (-.65,.3,1,-.28,-.9,.4,-.65))
+        elif action == "attack":
+            amp = (46 if any(token in local for token in ("jaw","fang","tooth","mandible","claw","hook","blade","sickle","gauntlet","finger")) else 30) * detail
+            values = (0, -amp*.18*side, -amp*side, amp*.72*side, amp*.25*side, -amp*.1*side, 0)
+        else:
+            amp = 30*detail
+            values = (0, amp*.2*side, -amp*.65*side, amp*side, amp*.42*side, amp*.18*side, amp*.12*side)
+        write(name, "rotation", tuple((values[i], twist*.035*((i%2)*2-1), side*twist*.08) for i in range(len(ratios))))
+        if any(token in local for token in ("tendril","cord","cable","tail","robe","mantle","sac","gill","feeler")):
+            offset = 0.35 if action != "attack" else 0.65
+            positions = tuple((0, offset*values[i]*.08, side*values[i]*.025) for i in range(len(ratios)))
+            write(name, "position", positions)
+
 def reflect_rig(rig):
     bones = rig["bones"]
     leg_cubes = [c for b in bones if b["name"] in ("left_leg","right_leg") for c in b.get("cubes",[])]
@@ -524,6 +678,7 @@ def main():
                 elif e=="nightmare_wardened" and action=="attack":
                     vals=([0,0,0],[-amp*.5,0,amp*.8],[amp*.9,0,-amp*.3])
                 clip.setdefault("bones",{})[b["name"]]={"rotation":{"0.0":vals[0],str(mid):vals[1],str(duration):vals[2]}}
+            enhance_motion(e, action, clip, additions_by_entity[e])
     reflect_animations(anim)
     dest=OUT/"animations/entity/outlands_monster.animation.json"
     dest.parent.mkdir(parents=True,exist_ok=True)
