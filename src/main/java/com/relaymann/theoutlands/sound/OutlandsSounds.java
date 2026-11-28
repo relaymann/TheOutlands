@@ -50,11 +50,13 @@ public final class OutlandsSounds {
  private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> CREATURE_ATTACKS = registerCreatureLayer("attack");
  private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> CREATURE_HURTS = registerCreatureLayer("hurt");
  private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> CREATURE_DEATHS = registerCreatureLayer("death");
+ private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> CREATURE_SECONDARIES = registerCreatureLayer("secondary");
  public static SoundEvent creatureAmbient(String id) { return creatureLayer(CREATURE_AMBIENCE, id, NULL_PRESENCE); }
  public static SoundEvent creatureMove(String id) { return creatureLayer(CREATURE_MOVEMENT, id, STALKER_JOINT); }
  public static SoundEvent creatureAttack(String id) { return creatureLayer(CREATURE_ATTACKS, id, STALKER_LUNGE); }
  public static SoundEvent creatureHurt(String id) { return creatureLayer(CREATURE_HURTS, id, LURKER_HIT); }
  public static SoundEvent creatureDeath(String id) { return creatureLayer(CREATURE_DEATHS, id, DEATH_PRESENCE); }
+ public static SoundEvent creatureSecondary(String id) { return creatureLayer(CREATURE_SECONDARIES, id, STALKER_JOINT); }
 
  public static final DeferredHolder<SoundEvent,SoundEvent> LURKER_BREATH=register("lurker_breath");
  public static final DeferredHolder<SoundEvent,SoundEvent> LURKER_HIT=register("lurker_hit");
