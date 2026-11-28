@@ -307,6 +307,33 @@ def anatomy(e):
     if e in ("null","fear","null_apostle","nightmare_unbound"):
         a += [part(p+"rib_l","body",[-2,2,0], [cube([-3,2,-1],[1,6,2])]),
               part(p+"rib_r","body",[2,2,0], [cube([2,2,-1],[1,6,2])])]
+    surface_details = {
+        "null": [part(p+"void_shoulder_spines","body",[-4,2,1],[cube([-5.2,1,1],[1.1,4,1.1],(40,48))]),part(p+"void_pelvis_ribs","body",[4,12,1],[cube([3.4,11,1],[1,5,1],(48,48)),cube([4.3,13,1],[1,4,1],(48,48))])],
+        "fear": [part(p+"fracture_spikes_l","head",[-3,-4,1],[cube([-4.6,-6,1],[1,3,1],(40,48)),cube([-5.3,-5,1],[1,2,1],(48,48))]),part(p+"fracture_spikes_r","head",[3,-4,1],[cube([3.6,-6,1],[1,3,1],(40,48)),cube([4.3,-5,1],[1,2,1],(48,48))])],
+        "death": [part(p+"mantle_tatter_l","body",[-4,14,1],[cube([-5.1,14,1],[1.2,5,1],(40,48)),cube([-5.8,17,1],[.8,4,1],(48,48))]),part(p+"mantle_tatter_r","body",[4,14,1],[cube([3.9,14,1],[1.2,6,1],(40,48)),cube([4.9,18,1],[.8,3,1],(48,48))])],
+        "almighty": [part(p+"divine_back_ribs","body",[0,8,3],[cube([-4,6,3],[1,7,1],(40,48)),cube([3,6,3],[1,7,1],(48,48))]),part(p+"halo_fins_l","head",[-4,-7,1],[cube([-5,-9,1],[1,3,1],(40,48)),cube([-6,-8,1],[1,2,1],(48,48))])],
+        "null_apostle": [part(p+"reliquary_chain_l","body",[-3,3,-3],[cube([-3.5,3,-3.5],[.6,7,.6],(40,48)),cube([-4,9,-3.5],[1.2,.7,.6],(48,48))]),part(p+"reliquary_chain_r","body",[3,3,-3],[cube([2.9,3,-3.5],[.6,7,.6],(40,48)),cube([2.4,9,-3.5],[1.2,.7,.6],(48,48))])],
+        "cave_jar": [part(p+"shell_hook_l","body",[-4,5,3],[cube([-5,4,3],[1.2,4,2],(40,48))]),part(p+"shell_hook_r","body",[4,5,3],[cube([3.8,4,3],[1.2,4,2],(48,48))])],
+        "stalker": [part(p+"scapula_spur_l","body",[-4,1,2],[cube([-5.2,1,2],[1.2,4,1.2],(40,48)),cube([-5.8,3,2],[1,2,1],(48,48))]),part(p+"scapula_spur_r","body",[4,1,2],[cube([4,1,2],[1.2,4,1.2],(40,48)),cube([4.8,3,2],[1,2,1],(48,48))])],
+        "observer": [part(p+"parietal_eye_l","head",[-3,-6,1],[cube([-3.8,-6.5,.8],[1.4,1.4,.7],(40,48))]),part(p+"parietal_eye_r","head",[3,-6,1],[cube([2.4,-6.5,.8],[1.4,1.4,.7],(48,48))])],
+        "hunter": [part(p+"collar_ridge_l","body",[-3,1,1],[cube([-4,1,1],[1.5,4,1.2],(40,48))]),part(p+"collar_ridge_r","body",[3,1,1],[cube([2.5,1,1],[1.5,4,1.2],(48,48))])],
+        "burrower": [part(p+"carapace_keel","body",[0,6,3],[cube([-1.2,5,3],[2.4,5,1.4],(40,48))]),part(p+"mandible_inner_l","head",[-2,-1,-3],[cube([-2.8,-1.5,-5],[.7,2,1.2],(48,48))])],
+        "mimic": [part(p+"false_jaw_tine_l","jaw",[-2,1,-2],[cube([-2.8,1,-3],[.6,2,.8],(40,48))]),part(p+"false_jaw_tine_r","jaw",[2,1,-2],[cube([2.2,1,-3],[.6,2,.8],(48,48))])],
+        "stillborn_statue": [part(p+"stone_crack_l","body",[-3,6,-2],[cube([-3.8,5,-3],[.8,4,.8],(40,48))]),part(p+"stone_crack_r","body",[3,7,-2],[cube([3,6,-3],[.8,5,.8],(48,48))])],
+        "agitated_one": [part(p+"shoulder_splinter_l","left_arm",[0,3,0],[cube([5,2,-2],[1.2,4,1.2],(40,48))]),part(p+"shoulder_splinter_r","right_arm",[0,3,0],[cube([-6.2,2,-2],[1.2,4,1.2],(48,48))])],
+        "lurker": [part(p+"dorsal_knot_l","body",[-3,1,3],[cube([-4.1,1,3],[1.4,4,2],(40,48))]),part(p+"dorsal_knot_r","body",[3,1,3],[cube([2.7,1,3],[1.4,4,2],(48,48))])],
+        "howler": [part(p+"throat_rib_l","body",[-2,7,-3],[cube([-3.2,6,-4],[.9,4,.9],(40,48))]),part(p+"throat_rib_r","body",[2,7,-3],[cube([2.3,6,-4],[.9,4,.9],(48,48))])],
+        "dredge": [part(p+"gill_needles_l","body",[-5,5,-1],[cube([-6.5,5,-1.7],[.7,4,1.4],(40,48)),cube([-7,7,-1.4],[.7,3,1],(48,48))]),part(p+"gill_needles_r","body",[5,5,-1],[cube([5.8,5,-1.7],[.7,4,1.4],(40,48)),cube([6.3,7,-1.4],[.7,3,1],(48,48))])],
+        "pilgrim": [part(p+"shroud_tatter_l","body",[-4,12,1],[cube([-5.2,12,1],[.8,7,1],(40,48)),cube([-5.6,17,1],[.8,4,1],(48,48))]),part(p+"shroud_tatter_r","body",[4,12,1],[cube([4.4,12,1],[.8,8,1],(40,48)),cube([5,18,1],[.8,3,1],(48,48))])],
+        "ceiling_dweller": [part(p+"abdomen_spine_l","body",[-3,7,3],[cube([-4,6,3],[.9,5,1],(40,48))]),part(p+"abdomen_spine_r","body",[3,7,3],[cube([3.1,6,3],[.9,5,1],(48,48))])],
+        "colossus": [part(p+"siege_crest_l","body",[-5,3,3],[cube([-7,2,3],[2,6,2],(40,48))]),part(p+"siege_crest_r","body",[5,3,3],[cube([5,2,3],[2,6,2],(48,48))])],
+        "nightmare_watcher": [part(p+"optic_feeler_l","head",[-3,-7,0],[cube([-3.8,-10,0],[.7,3,.7],(40,48))]),part(p+"optic_feeler_r","head",[3,-7,0],[cube([3.1,-10,0],[.7,3,.7],(48,48))])],
+        "nightmare_hound": [part(p+"neck_mane_spine_l","body",[-3,1,2],[cube([-4.3,1,2],[1.2,5,1.2],(40,48))]),part(p+"neck_mane_spine_r","body",[3,1,2],[cube([3.1,1,2],[1.2,5,1.2],(48,48))])],
+        "nightmare_wardened": [part(p+"helm_crown_spike_l","head",[-3,-7,0],[cube([-4,-10,0],[1.2,3,1.2],(40,48))]),part(p+"helm_crown_spike_r","head",[3,-7,0],[cube([2.8,-10,0],[1.2,3,1.2],(48,48))])],
+        "nightmare_false_survivor": [part(p+"mask_split_seam_l","head",[-2,-3,-3],[cube([-2.5,-4,-4],[.6,4,.7],(40,48))]),part(p+"mask_split_seam_r","head",[2,-3,-3],[cube([1.9,-4,-4],[.6,4,.7],(48,48))])],
+        "nightmare_unbound": [part(p+"mutant_spine_l","body",[-4,4,2],[cube([-5.5,3,2],[1.2,6,1.2],(40,48))]),part(p+"mutant_spine_r","body",[4,4,2],[cube([4.3,3,2],[1.2,6,1.2],(48,48))])]
+    }
+    a.extend(surface_details.get(e, []))
     return a
 
 def sculpt(e, rig):
