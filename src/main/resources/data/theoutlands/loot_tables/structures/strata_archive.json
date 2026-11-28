@@ -1,0 +1,97 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Archive Leaf 19",
+                  "author": "Archivist Nera",
+                  "pages": [
+                    "{\"text\":\"The records were not written in one age. The oldest hand describes the same thing the newest hand describes, but the names have changed.\"}",
+                    "{\"text\":\"The first expedition called them shadows. The next called them people. The last called them by the names we now hear in the dark.\"}",
+                    "{\"text\":\"One entry says the Outlands began after the first descent. Another says the first descent happened after the Outlands began.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Archive Leaf 19\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Recovered Playback — Duplicate",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"RECORDING A: The chamber is empty. No movement. No sound below us.\"}",
+                    "{\"text\":\"RECORDING B: There are people in the chamber. They are looking up. They have been waiting.\"}",
+                    "{\"text\":\"Both recordings carry the same timestamp. Both were recovered from sealed devices in different centuries.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Recovered Playback — Duplicate\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Index of Missing Places",
+                  "author": "Archive copy",
+                  "pages": [
+                    "{\"text\":\"Station 4: removed from all maps.\"}",
+                    "{\"text\":\"The lower road: present in survey records, absent from every excavation.\"}",
+                    "{\"text\":\"The first settlement: described in records older than the settlement itself.\"}",
+                    "{\"text\":\"The final entry has no location. Only a note: THEY REMEMBER THE WAY DOWN.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Index of Missing Places\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"Layer survey\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"The oldest layer is marked as the youngest on the reverse side.\",\"italic\":true}",
+                  "{\"text\":\"The surveyor has crossed out the depth scale and written: IT MOVES WHEN WE LOOK AWAY.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
