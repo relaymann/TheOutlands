@@ -10,26 +10,6 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:written_book",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "minecraft:written_book_content": {
-                  "title": "The First Station",
-                  "author": "Unknown",
-                  "pages": [
-                    "{\"text\":\"The First Station was marked as the earliest human site in every survey. The timber is older than the oldest recorded tree in the region.\"}"
-                  ]
-                },
-                "minecraft:custom_name": "{\"text\":\"The First Station\",\"italic\":false}"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:written_book",
           "weight": 1,
           "functions": [
             {
@@ -39,26 +19,8 @@
                   "title": "The First Station",
                   "author": "Unknown",
                   "pages": [
-                    "{\"text\":\"The camp inventory lists six researchers. The expedition manifest lists five. The sixth signature appears on pages written before arrival.\"}"
-                  ]
-                },
-                "minecraft:custom_name": "{\"text\":\"The First Station\",\"italic\":false}"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:written_book",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "minecraft:written_book_content": {
-                  "title": "The First Station",
-                  "author": "Unknown",
-                  "pages": [
+                    "{\"text\":\"The First Station was marked as the earliest human site in every survey. The timber is older than the oldest recorded tree in the region.\"}",
+                    "{\"text\":\"The camp inventory lists six researchers. The expedition manifest lists five. The sixth signature appears on pages written before arrival.\"}",
                     "{\"text\":\"A final note says the station was built after first contact. Its date is decades earlier than the first contact report.\"}"
                   ]
                 },

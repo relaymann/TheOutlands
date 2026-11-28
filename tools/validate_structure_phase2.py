@@ -19,7 +19,7 @@ BASE_STRUCTURES = {"cabin","tower","bunker","shrine","observatory","archive","re
 "hollow_crypt","boundary_monument","first_expedition_station","pre_village_ruin",
 "impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station","first_station","sunken_archive","hollow_cathedral","observation_complex","origin_chamber"}
 NIGHTMARE_STRUCTURES = {"nightmare_containment","blood_moon_shrine","nightmare_outpost","black_site","nightmare_signal_hollow"}
-EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex","orb_field_office","orb_signal_station"}
+EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex","orb_field_office","orb_signal_station","first_station","sunken_archive","hollow_cathedral","observation_complex","origin_chamber"}
 STRUCTURES = BASE_STRUCTURES | NIGHTMARE_STRUCTURES | EXPLORATION_STRUCTURES
 
 def walk(value):

@@ -3,6 +3,7 @@ package com.relaymann.theoutlands.event;
 import com.relaymann.theoutlands.OutlandsConfig;
 import com.relaymann.theoutlands.NightmareMode;
 import com.relaymann.theoutlands.worldgen.OutlandsStructureFeature;
+import com.relaymann.theoutlands.worldgen.StructureLayoutPolicy;
 import com.relaymann.theoutlands.sound.OutlandsSounds;
 import com.relaymann.theoutlands.worldgen.OutlandsWorldgen;
 import net.minecraft.core.BlockPos;

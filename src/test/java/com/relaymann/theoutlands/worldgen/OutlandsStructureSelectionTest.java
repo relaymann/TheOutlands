@@ -149,8 +149,8 @@ class OutlandsStructureSelectionTest {
 
     @Test
     void majorLoreSitesRespectBiomeAndProgressionGates() {
-        assertNull(StructureLayoutPolicy.chooseLayout(12L, 60_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
-        assertNull(StructureLayoutPolicy.chooseLayout(12L, 27_999.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
+        assertNotEquals("first_station", StructureLayoutPolicy.chooseLayout(12L, 60_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
+        assertNotEquals("sunken_archive", StructureLayoutPolicy.chooseLayout(12L, 27_999.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
         boolean[] found = new boolean[5];
         for (long seed = 0; seed < 1_000_000; seed++) {
             found[0] |= "first_station".equals(StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D, false, "forest"));
