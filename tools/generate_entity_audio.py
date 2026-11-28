@@ -266,8 +266,6 @@ structure_tone("structure_null_chamber", 3.2, 31, 0.08, 0.18)
 structure_tone("structure_hollow_crypt", 2.7, 39, 0.26, 0.4)
 structure_tone("structure_boundary_monument", 3, 64, 0.17, 0.26)
 
-print("Generated original Outlands entity and structure sound effects in", OUT)
-
 def pilgrim_breath(t,d,i,n):
  a=noise(t,90,520,pilgrim_breath.a);b=noise(t,620,2100,pilgrim_breath.b);p=max(0,math.sin(2*math.pi*.38*t+.4))**2
  return fade(t,d,.2,.45)*(.28*a*p+.09*b*p+.035*math.sin(2*math.pi*58*t))
@@ -389,3 +387,91 @@ def nightmare_screech(t, d, i, n):
         + 0.27 * low + 0.20 * rasp)
 nightmare_screech.low, nightmare_screech.rasp = {"lp1": 0.0, "lp2": 0.0}, {"lp1": 0.0, "lp2": 0.0}
 make("nightmare_screech", 1.15, nightmare_screech)
+
+
+CREATURE_AUDIO_PROFILES = {
+    "null": (34, .62, .24, .22),
+    "fear": (52, .54, .18, .31),
+    "death": (29, .48, .16, .28),
+    "almighty": (25, .58, .22, .2),
+    "null_apostle": (41, .66, .2, .26),
+    "cave_jar": (88, .4, .34, .8),
+    "stalker": (46, .78, .32, 1.1),
+    "observer": (190, .3, .22, .42),
+    "hunter": (62, .72, .38, 1.3),
+    "burrower": (37, .66, .42, 2.2),
+    "mimic": (74, .7, .32, .9),
+    "stillborn_statue": (31, .58, .2, .52),
+    "agitated_one": (82, .82, .44, 1.8),
+    "lurker": (43, .68, .3, .48),
+    "howler": (57, .86, .38, 1.65),
+    "dredge": (39, .78, .44, 2.45),
+    "pilgrim": (61, .52, .2, .36),
+    "ceiling_dweller": (96, .76, .42, 2.8),
+    "colossus": (21, .55, .24, .36),
+    "nightmare_watcher": (176, .48, .25, .58),
+    "nightmare_hound": (54, .84, .46, 1.7),
+    "nightmare_wardened": (26, .62, .25, .4),
+    "nightmare_false_survivor": (68, .66, .3, .72),
+    "nightmare_unbound": (32, .9, .48, 1.2)
+}
+
+def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
+    low_state = {"lp1": 0.0, "lp2": 0.0}
+    mid_state = {"lp1": 0.0, "lp2": 0.0}
+    high_state = {"lp1": 0.0, "lp2": 0.0}
+    def sample(t, d, i, n):
+        progress = t / d
+        low = noise(t, max(20, base*.42), max(130, base*3.2), low_state)
+        mid = noise(t, max(110, base*1.7), min(4200, base*8.5), mid_state)
+        high = noise(t, max(500, base*7), min(8500, base*17), high_state)
+        wobble = math.sin(2*math.pi*(.23+pulse_rate*.14)*t)
+        breath = .36 + .64*max(0.0, math.sin(2*math.pi*pulse_rate*t+.38))**2
+        phase = 2*math.pi*(base*t + base*.09*t*t/d)
+        sub = math.sin(phase + .32*wobble) + .32*math.sin(phase*1.49+.7)
+        if layer == "ambient":
+            pulse = .3 + .7*max(0.0, math.sin(2*math.pi*pulse_rate*.42*t+.2))**2
+            echo = math.sin(2*math.pi*(base*.5)*t + .8*math.sin(2*math.pi*.17*t))
+            value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo)
+        elif layer == "move":
+            impacts = 0.0
+            intervals = (0.025,.18,.34) if pulse_rate > 1.0 else (.035,.22)
+            for index, at in enumerate(intervals):
+                local = t-at
+                if 0 <= local < (.14 if index == 0 else .09):
+                    decay = math.exp(-local*(15+index*8))
+                    impacts += decay*(.24*math.sin(2*math.pi*(base*2.1+index*base*.7)*local)
+                                      + .33*noise(local,35,base*9,high_state))
+            thump = math.sin(2*math.pi*(base*.72)*t)*math.exp(-t*4.5)
+            value = impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump
+        elif layer == "attack":
+            sweep = math.sin(2*math.pi*(base*(1.0+1.7*progress)*t + base*.85*t*t/d))
+            snarl = math.sin(2*math.pi*(base*2.3)*t + .55*math.sin(2*math.pi*7*t))
+            onset = .0
+            if t < .075:
+                onset = .32*math.sin(2*math.pi*(base*4.8-base*18*t)*t)*math.exp(-t*27)
+            value = onset + fade(t,d,.012,.28)*(.25*sweep + .15*snarl + roughness*.3*low
+                       + roughness*.22*mid + roughness*.15*high)
+        elif layer == "hurt":
+            fall = math.sin(2*math.pi*(base*1.8- base*.8*progress)*t)
+            burst = math.exp(-t*12)
+            value = fade(t,d,.002,.23)*(.34*low*burst + .23*mid*math.exp(-t*19)
+                    + .15*high*math.exp(-t*28) + .2*fall*burst)
+        else:
+            fall = math.sin(2*math.pi*(base*t - base*.34*t*t/d))
+            beating = math.sin(2*math.pi*(pulse_rate*.62)*t+.5)
+            tail_echo = math.sin(2*math.pi*(base*.73)*(t-.12)) if t > .12 else 0.0
+            value = fade(t,d,.04,.72)*(.22*fall + .2*low + .08*mid
+                    + .08*beating*low + .12*tail_echo*math.exp(-t*1.4))
+        return clamp(value)
+    make("creature_"+layer+"_"+entity, duration, sample)
+
+for creature, profile in CREATURE_AUDIO_PROFILES.items():
+    base, roughness, pulse_rate, weight = profile
+    creature_layer(creature, "ambient", base, roughness, 2.8 + weight*.25, pulse_rate)
+    creature_layer(creature, "move", base, roughness, .52 if weight < 1.0 else .68, pulse_rate)
+    creature_layer(creature, "attack", base, roughness, .92 + weight*.1, pulse_rate)
+    creature_layer(creature, "hurt", base, roughness, .68 + weight*.08, pulse_rate)
+    creature_layer(creature, "death", base, roughness, 2.1 + weight*.2, pulse_rate)
+
+print("Generated original Outlands entity, structure, and creature-layer sound effects in", OUT)
