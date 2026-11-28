@@ -96,6 +96,29 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / SPECIMEN REGISTER 0",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"CLASSIFICATION: UNREGISTERED\\\\nSUBJECT: THE BELLWETHER\"}",
+                    "{\"text\":\"No specimen matching this description appears in the Bureau's current creature index. The witness describes a tall, jointed silhouette with a lantern-like cavity beneath its ribs. It does not approach the living. It waits beside empty doorways.\"}",
+                    "{\"text\":\"Three teams reported hearing a bell before seeing the subject. No bell was recovered. One team reported the sound after the subject had already been seen.\"}",
+                    "{\"text\":\"The subject was present in a photograph taken forty years before the first documented sighting. The photograph is authentic. The date is not.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / SPECIMEN REGISTER 0\",\"italic\":false}"
+              }
+            }
+          ]
         }
       ]
     }
