@@ -61,6 +61,10 @@ for entity in IDS:
     for bone in rig["bones"]:
         for cube_data in bone.get("cubes",[]):
             if any(value<=0 for value in cube_data["size"]): raise SystemExit("%s has a non-positive cube"%entity)
+            if bone["name"].startswith("anatomy_"+entity+"_"):
+                uv=cube_data.get("uv",[0,0])
+                if len(uv)<2 or uv[0]<0 or uv[1]<0 or uv[0]>=rig["description"]["texture_width"] or uv[1]>=rig["description"]["texture_height"]:
+                    raise SystemExit("%s has an out-of-atlas anatomical UV on %s"%(entity,bone["name"]))
     sets[entity]=anatomy
     for action in ("idle","walk","sprint","attack","death"):
         clip=animations.get("animation.outlands."+action+"_"+entity)
