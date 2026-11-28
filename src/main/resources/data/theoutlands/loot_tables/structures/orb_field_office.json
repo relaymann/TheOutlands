@@ -1,0 +1,103 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / FIELD REPORT 014",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"OUTER RESEARCH BUREAU — INTERNAL USE ONLY\\nCLASSIFICATION: AMBER\\nSUBJECT: THE HUNTER\"}",
+                    "{\"text\":\"Observed pursuit behavior is inconsistent with ordinary predation. The subject abandons a viable target to inspect locations where no person has been recorded.\"}",
+                    "{\"text\":\"Two field agents report hearing their own voices from the tree line. Both agents were alone. One transcript is missing its final page.\"}",
+                    "{\"text\":\"Containment trial 014-B terminated after the subject began striking the inside of an empty chamber. The chamber had no second entrance.\"}",
+                    "{\"text\":\"Do not use the word intelligent in public summaries. The Board has not approved that conclusion.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / FIELD REPORT 014\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / EXPEDITION REGISTER",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"REGISTER EXTRACT — EXPEDITION GROUPS 03 THROUGH 19\"}",
+                    "{\"text\":\"Group 03 returned with one additional member. No member recognized the extra person.\"}",
+                    "{\"text\":\"Group 07 failed to return. Their final coordinates are inside a mountain that was not present on the departure map.\"}",
+                    "{\"text\":\"Group 11 returned before it was dispatched. The report was sealed by Director H.\"}",
+                    "{\"text\":\"Group 19 is listed as active. Its members were born eighty-three years after this register was printed.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / EXPEDITION REGISTER\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / BIOME RESTRICTION NOTICE",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"CLASSIFICATION: BLACK\\nDISTRIBUTION: FIELD DIRECTORS ONLY\"}",
+                    "{\"text\":\"Do not establish a permanent camp in the pale marsh, the hollow canopy, or any region where birds stop calling at noon.\"}",
+                    "{\"text\":\"Do not follow lights that appear below ground level. Do not answer knocks from inside sealed rock.\"}",
+                    "{\"text\":\"These restrictions are based on three independent incidents. The incidents did not occur in the same year.\"}",
+                    "{\"text\":\"One location has been removed from this notice. The paper beneath the redaction is warmer than the rest.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / BIOME RESTRICTION NOTICE\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / DISPOSITION SLIP\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"PUBLIC SUMMARY: No anomalous activity detected.\",\"italic\":true}",
+                  "{\"text\":\"INTERNAL RESULT: Three instruments recorded a voice beneath the facility. All clocks stopped at 02:17.\",\"italic\":true}",
+                  "{\"text\":\"The public summary was approved before the test began.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
