@@ -143,6 +143,14 @@ def main():
     assert not any("ocean" in b or b.endswith(":river") or b.endswith(":beach") for b in bt["values"])
     excluded=(":stony_shore",":dripstone_caves",":lush_caves",":deep_dark",":swamp",":mangrove_swamp")
     assert not any(b.endswith(s) for b in bt["values"] for s in excluded)
+    orb_field = json.loads((DATA/"orb_field_office.json").read_text(encoding="utf-8"))
+    orb_signal = json.loads((DATA/"orb_signal_station.json").read_text(encoding="utf-8"))
+    orb_text = json.dumps([orb_field, orb_signal])
+    for marker in ("OUTER RESEARCH BUREAU", "CLASSIFICATION", "CONTAINMENT", "EXPEDITION", "BELLWETHER"):
+        assert marker.lower() in orb_text.lower(), f"missing O.R.B. evidence marker: {marker}"
+    assert "orb_field_office" in feature and "orb_signal_station" in feature
+    assert "orb_field_office" in policy and "orb_signal_station" in policy
+    assert 'case "orb_field_office"' in ambience and 'case "orb_signal_station"' in ambience
     print(f"Validated {len(STRUCTURES)} layouts, {len(expected)} loot tables, linked records, shared markings, chunk clipping, placement, ambience, and encounter safeguards.")
 
 if __name__=="__main__": main()
