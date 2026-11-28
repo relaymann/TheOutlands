@@ -129,6 +129,24 @@ class OutlandsStructureSelectionTest {
     }
 
     @Test
+    void orbFacilitiesAreDiscoverableAtTheirIntendedProgressionDistances() {
+        boolean fieldOffice = false;
+        boolean signalStation = false;
+        for (long seed = 0; seed < 250_000; seed++) {
+            String field = StructureLayoutPolicy.chooseLayout(seed, 20_000.0D, false, 1_000.0D, 1.0D);
+            String deep = StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, false, 1_000.0D, 1.0D);
+            fieldOffice |= "orb_field_office".equals(field) || "orb_field_office".equals(deep);
+            signalStation |= "orb_signal_station".equals(deep);
+            String early = StructureLayoutPolicy.chooseLayout(seed, 8_999.0D, false, 1_000.0D, 1.0D);
+            assertNotEquals("orb_field_office", early);
+            assertNotEquals("orb_signal_station", early);
+            if (fieldOffice && signalStation) break;
+        }
+        assertTrue(fieldOffice, "The O.R.B. field office should be selectable");
+        assertTrue(signalStation, "The deep O.R.B. signal station should be selectable");
+    }
+
+    @Test
     void layoutSelectionRejectsInvalidNumericInputs() {
         assertNull(StructureLayoutPolicy.chooseLayout(1L, Double.NaN, true, 1_000.0D, 1.0D));
         assertNull(StructureLayoutPolicy.chooseLayout(1L, Double.POSITIVE_INFINITY, true, 1_000.0D, 1.0D));
