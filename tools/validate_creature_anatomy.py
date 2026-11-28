@@ -71,6 +71,18 @@ for entity in IDS:
         if not clip: raise SystemExit("Missing "+action+" clip for "+entity)
         missing=anatomy-set(clip.get("bones",{}))
         if missing: raise SystemExit("%s %s lacks animation for %s"%(entity,action,sorted(missing)))
+        for bone_name, channel in (("body","rotation"),("head","rotation"),("left_arm","rotation"),("right_arm","rotation"),("left_leg","rotation"),("right_leg","rotation")):
+            track=clip.get("bones",{}).get(bone_name,{}).get(channel,{})
+            if len(track)<7: raise SystemExit("%s %s has an under-keyed %s motion track"%(entity,action,bone_name))
+        body_rotation=clip.get("bones",{}).get("body",{}).get("rotation",{})
+        body_position=clip.get("bones",{}).get("body",{}).get("position",{})
+        if len(body_position)<7: raise SystemExit("%s %s lacks layered body weight movement"% (entity,action))
+        body_values=[float(value[0]) for value in body_rotation.values()]
+        if max(body_values)-min(body_values)<1.0: raise SystemExit("%s %s has no meaningful body motion"% (entity,action))
+        if action in ("walk","sprint") and not any(any(abs(float(v))>0 for v in value[:3]) for value in body_position.values()):
+            raise SystemExit("%s %s lacks body weight transfer"% (entity,action))
+        if action=="death" and abs(float(list(body_position.values())[-1][1]))<0.5:
+            raise SystemExit("%s death lacks a final collapse pose"%entity)
         if entity in ("burrower","dredge","howler","nightmare_hound","cave_jar","ceiling_dweller","mimic","death","almighty","colossus","fear","null","null_apostle","nightmare_unbound","nightmare_wardened","nightmare_watcher") and action in ("sprint","attack"):
             for bone_name in anatomy:
                 track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
