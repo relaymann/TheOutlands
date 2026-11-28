@@ -28,7 +28,7 @@ public final class StructureLayoutPolicy {
 
     public static String chooseLayout(long seed, double distance, boolean forest,
                                       double configuredMinimum, double multiplier, boolean nightmare, String biome) {
-        if (!Double.isFinite(distance) || distance < 0.0D || !Double.isFinite(configuredMinimum)
+        if (biome == null || !Double.isFinite(distance) || distance < 0.0D || !Double.isFinite(configuredMinimum)
                 || distance < configuredMinimum || !Double.isFinite(multiplier) || multiplier <= 0.0D) return null;
         double scale = StructurePlacementPolicy.CELL_CHUNKS * StructurePlacementPolicy.CELL_CHUNKS * 4.0D;
         double[] weights = new double[IDS.length];

@@ -149,18 +149,32 @@ class OutlandsStructureSelectionTest {
 
     @Test
     void majorLoreSitesRespectBiomeAndProgressionGates() {
-        assertNotEquals("first_station", StructureLayoutPolicy.chooseLayout(12L, 60_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
-        assertNotEquals("sunken_archive", StructureLayoutPolicy.chooseLayout(12L, 27_999.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
-        boolean[] found = new boolean[5];
-        for (long seed = 0; seed < 1_000_000; seed++) {
-            found[0] |= "first_station".equals(StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D, false, "forest"));
-            found[1] |= "sunken_archive".equals(StructureLayoutPolicy.chooseLayout(seed, 80_000.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
-            found[2] |= "hollow_cathedral".equals(StructureLayoutPolicy.chooseLayout(seed, 100_000.0D, false, 1_000.0D, 1.0D, false, "dark_forest"));
-            found[3] |= "observation_complex".equals(StructureLayoutPolicy.chooseLayout(seed, 120_000.0D, true, 1_000.0D, 1.0D, false, "taiga"));
-            found[4] |= "origin_chamber".equals(StructureLayoutPolicy.chooseLayout(seed, 160_000.0D, false, 1_000.0D, 1.0D, false, "badlands"));
+        String[] ids = {"first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber"};
+        String[] biomes = {"forest", "snowy_plains", "dark_forest", "taiga", "badlands"};
+        double[] minimums = {18_000.0D, 28_000.0D, 38_000.0D, 48_000.0D, 70_000.0D};
+        double[] discoveryDistances = {60_000.0D, 80_000.0D, 100_000.0D, 120_000.0D, 160_000.0D};
+        boolean[] forestFlags = {true, false, false, true, false};
+        boolean[] found = new boolean[ids.length];
+
+        for (long seed = 0; seed < 20_000; seed++) {
+            for (int i = 0; i < ids.length; i++) {
+                assertNotEquals(ids[i], StructureLayoutPolicy.chooseLayout(seed,
+                        minimums[i] - 1.0D, forestFlags[i], 1_000.0D, 1.0D, false, biomes[i]));
+            }
+            assertNotEquals("first_station", StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
+            assertNotEquals("sunken_archive", StructureLayoutPolicy.chooseLayout(seed, 80_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
+            assertNotEquals("hollow_cathedral", StructureLayoutPolicy.chooseLayout(seed, 100_000.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
+            assertNotEquals("observation_complex", StructureLayoutPolicy.chooseLayout(seed, 120_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
+            assertNotEquals("origin_chamber", StructureLayoutPolicy.chooseLayout(seed, 160_000.0D, false, 1_000.0D, 1.0D, false, "forest"));
+            for (int i = 0; i < ids.length; i++) {
+                String selected = StructureLayoutPolicy.chooseLayout(seed, discoveryDistances[i],
+                        forestFlags[i], 1_000.0D, 1.0D, false, biomes[i]);
+                found[i] |= ids[i].equals(selected);
+            }
             if (found[0] && found[1] && found[2] && found[3] && found[4]) break;
         }
         for (boolean value : found) assertTrue(value);
+        assertNull(StructureLayoutPolicy.chooseLayout(1L, 160_000.0D, false, 1_000.0D, 1.0D, false, null));
     }
 
     @Test

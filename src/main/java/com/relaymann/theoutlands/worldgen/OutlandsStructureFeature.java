@@ -35,6 +35,8 @@ public final class OutlandsStructureFeature {
         ACTIVE_CLIP.set(clip);
         try {
             int coreX=x+19, coreZ=z+19;
+            boolean majorLoreSite = isMajorLoreSite(id);
+            if (majorLoreSite) expand(id,level,x,surfaceY,z);
             switch(id) {
                 case "cabin" -> cabin(level,coreX,surfaceY,coreZ,random);
                 case "tower" -> tower(level,coreX,surfaceY,coreZ,random);
@@ -73,7 +75,7 @@ public final class OutlandsStructureFeature {
                 case "origin_chamber" -> originChamber(level,coreX,surfaceY,coreZ,random);
                 default -> { return; }
             }
-            expand(id,level,x,surfaceY,z);
+            if (!majorLoreSite) expand(id,level,x,surfaceY,z);
             if (!isNewExplorationSite(id)) hiddenCache(id,level,x,surfaceY,z,random);
             applyVariations(id,level,x,surfaceY,z,random);
             StructureInteriorDressing.apply(id,level,x,surfaceY,z,random,clip);
@@ -295,6 +297,12 @@ public final class OutlandsStructureFeature {
         }
         p(l,ox+23,floor+2,oz+23,Blocks.SCULK_CATALYST.defaultBlockState());
         chest(l,ox+23,floor+1,oz+34,"theoutlands:structures/orb_signal_station",r);
+    }
+
+    private static boolean isMajorLoreSite(String id) {
+        return id.equals("first_station") || id.equals("sunken_archive")
+                || id.equals("hollow_cathedral") || id.equals("observation_complex")
+                || id.equals("origin_chamber");
     }
 
     private static boolean isNewExplorationSite(String id) {
