@@ -26,6 +26,8 @@ public final class StructureInteriorDressing {
             case "pre_village_ruin" -> surfaceY - 34;
             case "impossible_cartography_site" -> surfaceY - 18;
             case "strata_archive" -> surfaceY - 38;
+            case "orb_field_office" -> surfaceY - 4;
+            case "orb_signal_station" -> surfaceY - 32;
             default -> surfaceY;
         };
 
@@ -37,6 +39,7 @@ public final class StructureInteriorDressing {
             case "mining_operation", "subterranean_complex", "strata_archive" -> 16;
             case "first_expedition_station", "impossible_cartography_site" -> 14;
             case "pre_village_ruin" -> 12;
+            case "orb_field_office", "orb_signal_station" -> 18;
             case "ranger_station", "observation_tower", "ruined_settlement" -> 18;
             default -> 8;
         };
@@ -137,6 +140,16 @@ public final class StructureInteriorDressing {
                     case 4 -> Blocks.BARREL.defaultBlockState();
                     case 5 -> Blocks.CAULDRON.defaultBlockState();
                     default -> Blocks.LANTERN.defaultBlockState();
+                };
+                case "orb_field_office", "orb_signal_station" -> switch (random.nextInt(8)) {
+                    case 0 -> Blocks.IRON_BARS.defaultBlockState();
+                    case 1 -> Blocks.REDSTONE_LAMP.defaultBlockState();
+                    case 2 -> Blocks.COPPER_BLOCK.defaultBlockState();
+                    case 3 -> Blocks.AMETHYST_BLOCK.defaultBlockState();
+                    case 4 -> Blocks.CAULDRON.defaultBlockState();
+                    case 5 -> Blocks.CHAIN.defaultBlockState();
+                    case 6 -> Blocks.SCULK.defaultBlockState();
+                    default -> Blocks.SOUL_LANTERN.defaultBlockState();
                 };
                 case "strata_archive" -> switch (random.nextInt(6)) {
                     case 0 -> Blocks.BOOKSHELF.defaultBlockState();
