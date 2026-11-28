@@ -494,7 +494,7 @@ def enhance_motion(entity, action, clip, additions):
         l = leg * pace
         gait = (-1, -.35, 1, .28, -1, .45, -1)
         bounce = (0, .65, .1, 1, 0, .55, 0)
-        body_pitch = tuple(lean*pace + v*3.0*pace for v in (0.12, -.08, .1, -.12, .12, -.04, .12))
+        body_pitch = tuple(lean*pace + v*7.0*pace for v in (0.12, -.08, .1, -.12, .12, -.04, .12))
         body_roll = tuple(twist*v*.48 for v in gait)
         body_pos = tuple((0, -bob*v*(1.25 if action == "sprint" else .72), 0) for v in bounce)
         head_pitch = tuple(-lean*.34 - v*head*.12 for v in (0, .25, -.15, .35, -.1, .18, 0))
