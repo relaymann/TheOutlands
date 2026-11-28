@@ -378,8 +378,8 @@ def sculpt(e, rig):
         ])
     boss_shapes = {
         "almighty": [
-            overlay("divine_shoulder_span_l","left_arm",(center-width*.92,body[1]+height*.18,front-.8,center-width*.38,body[1]+height*.76,rear+.6),(0,64)),
-            overlay("divine_shoulder_span_r","right_arm",(center+width*.38,body[1]+height*.18,front-.8,center+width*.92,body[1]+height*.76,rear+.6),(32,64)),
+            overlay("divine_shoulder_span_l","left_arm",(center-width*.92,body[1]+height*.18,front-.8,center-width*.38,body[1]+height*.76,rear+.6),(0,56)),
+            overlay("divine_shoulder_span_r","right_arm",(center+width*.38,body[1]+height*.18,front-.8,center+width*.92,body[1]+height*.76,rear+.6),(32,56)),
             overlay("floating_crown_mass","head",(hx0-hw*.38,hy0-hh*.34,hz0-hd*.12,hx1+hw*.38,hy1+hh*.10,hz1+hd*.12),(0,48))
         ],
         "colossus": [
