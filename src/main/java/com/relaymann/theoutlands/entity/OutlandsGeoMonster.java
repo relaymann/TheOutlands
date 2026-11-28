@@ -150,6 +150,28 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
 
     public final void playHorrorAnimation(String animation) {
         triggerAnim("combat", animation);
+        SoundEvent secondary = switch (animation) {
+            case "reveal" -> creatureId().equals("mimic") ? OutlandsSounds.MIMIC_REVEAL.get() : null;
+            case "emerge" -> creatureId().equals("burrower") ? OutlandsSounds.BURROWER_RISE.get() : null;
+            case "drop" -> creatureId().equals("ceiling_dweller") ? OutlandsSounds.CEILING_DROP.get() : null;
+            case "ground_slam" -> creatureId().equals("colossus") ? OutlandsSounds.COLOSSUS_STOMP.get() : null;
+            case "lunge" -> switch (creatureId()) {
+                case "stalker" -> OutlandsSounds.STALKER_LUNGE.get();
+                case "dredge" -> OutlandsSounds.DREDGE_LUNGE.get();
+                case "hunter", "nightmare_hound" -> OutlandsSounds.HUNTER_POUNCE.get();
+                default -> null;
+            };
+            case "pounce" -> creatureId().equals("hunter") || creatureId().equals("nightmare_hound")
+                    ? OutlandsSounds.HUNTER_POUNCE.get() : null;
+            case "scream" -> creatureId().equals("howler") ? OutlandsSounds.HOWLER_CALL.get()
+                    : creatureId().startsWith("nightmare_") ? OutlandsSounds.NIGHTMARE_SCREECH.get() : null;
+            case "stalk" -> creatureId().equals("stalker") ? OutlandsSounds.STALKER_BREATH.get() : null;
+            default -> null;
+        };
+        if (secondary != null && !level().isClientSide) {
+            float volume = creatureId().equals("colossus") ? 1.1F : 0.82F;
+            playSound(secondary, volume, 0.9F + getRandom().nextFloat() * 0.2F);
+        }
     }
 
     @Override
@@ -179,23 +201,16 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
                 || getDeltaMovement().horizontalDistanceSqr() < 0.0009D) return;
 
         SoundEvent step = switch (creatureId()) {
-            case "death" -> OutlandsSounds.DEATH_PRESENCE.get();
-            case "almighty" -> OutlandsSounds.COLOSSUS_STEP.get();
-            case "cave_jar" -> OutlandsSounds.CAVEJAR_STALK.get();
             case "stalker" -> OutlandsSounds.STALKER_JOINT.get();
-            case "observer" -> OutlandsSounds.OBSERVER_CLICK.get();
             case "hunter" -> OutlandsSounds.HUNTER_STALK.get();
-            case "mimic" -> OutlandsSounds.MIMIC_REVEAL.get();
+            case "cave_jar" -> OutlandsSounds.CAVEJAR_STALK.get();
             case "stillborn_statue" -> OutlandsSounds.STILLBORN_STONE.get();
-            case "agitated_one" -> OutlandsSounds.AGITATED_WARNING.get();
             case "lurker" -> OutlandsSounds.LURKER_BREATH.get();
             case "howler" -> OutlandsSounds.HOWLER_BREATH.get();
             case "dredge" -> OutlandsSounds.DREDGE_CRAWL.get();
-            case "nightmare_watcher" -> OutlandsSounds.NIGHTMARE_WATCHER.get();
-            case "nightmare_hound" -> OutlandsSounds.NIGHTMARE_HOUND.get();
-            case "nightmare_wardened" -> OutlandsSounds.NIGHTMARE_WARDENED.get();
-            case "nightmare_false_survivor" -> OutlandsSounds.NIGHTMARE_FALSE_SURVIVOR.get();
-            case "nightmare_unbound" -> OutlandsSounds.NIGHTMARE_UNBOUND.get();
+            case "pilgrim" -> OutlandsSounds.PILGRIM_STEP.get();
+            case "ceiling_dweller" -> OutlandsSounds.CEILING_CRAWL.get();
+            case "colossus", "almighty", "nightmare_wardened" -> OutlandsSounds.COLOSSUS_STEP.get();
             default -> null;
         };
         float volume = switch (creatureId()) {
