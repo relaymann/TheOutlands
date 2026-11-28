@@ -853,14 +853,14 @@ public final class OutlandsStructureFeature {
         room(l,ox+17,floor+1,oz+17,14,14,4,Blocks.CUT_COPPER.defaultBlockState(),Blocks.CALCITE.defaultBlockState(),Blocks.CUT_COPPER.defaultBlockState());
         for(int[] q:new int[][]{{13,13},{34,13},{13,34},{34,34}}) {
             p(l,ox+q[0],floor+1,oz+q[1],Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
-            p(l,ox+q[0],floor+2,oz+q[1],Blocks.ITEM_FRAME.defaultBlockState());
+            p(l,ox+q[0],floor+2,oz+q[1],Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
         }
         for(int a=14;a<=34;a+=4) {
             p(l,ox+a,floor+1,oz+23,Blocks.COPPER_BLOCK.defaultBlockState());
             p(l,ox+23,floor+1,oz+a,Blocks.COPPER_BLOCK.defaultBlockState());
         }
         p(l,ox+23,floor+1,oz+23,Blocks.LODESTONE.defaultBlockState());
-        p(l,ox+23,floor+2,oz+23,Blocks.COMPASS.defaultBlockState());
+        p(l,ox+23,floor+2,oz+23,Blocks.AMETHYST_BLOCK.defaultBlockState());
         chest(l,ox+31,floor+1,oz+23,"theoutlands:structures/impossible_cartography_site",r);
     }
 
