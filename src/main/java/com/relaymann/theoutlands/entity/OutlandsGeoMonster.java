@@ -70,6 +70,21 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
         return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
     }
 
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return OutlandsSounds.creatureAmbient(creatureId());
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return OutlandsSounds.creatureHurt(creatureId());
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return OutlandsSounds.creatureDeath(creatureId());
+    }
+
     private RawAnimation movementAnimation(boolean moving) {
         String id = creatureId();
         if (!moving) {
@@ -146,7 +161,12 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
-        if (hit && !level().isClientSide) playHorrorAnimation(attackAnimationId());
+        if (hit && !level().isClientSide) {
+            playHorrorAnimation(attackAnimationId());
+            float volume = creatureId().equals("colossus") || creatureId().equals("almighty") ? 1.05F : 0.78F;
+            playSound(OutlandsSounds.creatureAttack(creatureId()), volume,
+                    0.88F + getRandom().nextFloat() * 0.22F);
+        }
         return hit;
     }
 
@@ -178,10 +198,16 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
             case "nightmare_unbound" -> OutlandsSounds.NIGHTMARE_UNBOUND.get();
             default -> null;
         };
-        if (step == null) return;
-        float volume = creatureId().equals("almighty") ? 0.42F : 0.13F;
-        playSound(step, volume, 0.82F + getRandom().nextFloat() * 0.24F);
-        movementSoundCooldown = 24 + getRandom().nextInt(24);
+        float volume = switch (creatureId()) {
+            case "colossus", "almighty", "nightmare_wardened" -> 0.42F;
+            case "burrower", "ceiling_dweller", "nightmare_hound", "dredge" -> 0.3F;
+            default -> 0.22F;
+        };
+        playSound(OutlandsSounds.creatureMove(creatureId()), volume,
+                0.84F + getRandom().nextFloat() * 0.28F);
+        if (step != null) playSound(step, volume * 0.48F,
+                0.9F + getRandom().nextFloat() * 0.2F);
+        movementSoundCooldown = 22 + getRandom().nextInt(22);
     }
 
     @Override
