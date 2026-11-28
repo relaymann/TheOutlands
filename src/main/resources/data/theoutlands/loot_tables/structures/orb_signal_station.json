@@ -1,0 +1,133 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / SIGNAL LOG 001",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"CLASSIFICATION: OBSIDIAN\\nPROJECT: LISTENING POST\"}",
+                    "{\"text\":\"The first signal arrived through a disconnected receiver. It contained no speech, only the sound of a room being entered.\"}",
+                    "{\"text\":\"At 02:17 the receiver repeated the sound with one additional footstep.\"}",
+                    "{\"text\":\"At 02:18 the signal contained the names of the six researchers present. No names had been spoken during the recording.\"}",
+                    "{\"text\":\"At 02:19 the receiver asked us to open the lower door. There is no lower door on the station plans.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / SIGNAL LOG 001\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / SIGNAL LOG 009",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"CLASSIFICATION: OBSIDIAN\\nTRANSCRIPT STATUS: DISPUTED\"}",
+                    "{\"text\":\"OPERATOR: Can you understand us?\"}",
+                    "{\"text\":\"RESPONSE: We have always understood.\"}",
+                    "{\"text\":\"OPERATOR: What are you?\"}",
+                    "{\"text\":\"RESPONSE: You are early.\"}",
+                    "{\"text\":\"OPERATOR: Early for what?\"}",
+                    "{\"text\":\"RESPONSE: The door is not where you left it.\"}",
+                    "{\"text\":\"Handwritten note: This transcript is fabricated. The receiver was disconnected during the entire session.\"}",
+                    "{\"text\":\"Second handwritten note: I was in the room. The receiver answered before the question.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / SIGNAL LOG 009\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / CONTAINMENT FAILURE 22-C",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"SUBJECT: UNREGISTERED PRESENCE\\nSTATUS: NOT CONTAINED\"}",
+                    "{\"text\":\"The chamber was empty when sealed. The chamber was occupied when opened. No breach was recorded.\"}",
+                    "{\"text\":\"All personnel independently described a different shape. One described a person. One described a doorway. One refused to describe what stood behind the glass.\"}",
+                    "{\"text\":\"The containment team insists the experiment succeeded. The subject is no longer in the chamber.\"}",
+                    "{\"text\":\"Correction: the chamber is no longer in the building.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / CONTAINMENT FAILURE 22-C\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "O.R.B. / BOARD MINUTES — EXCERPT",
+                  "author": "Outer Research Bureau",
+                  "pages": [
+                    "{\"text\":\"Meeting record partially recovered. Pages 4 through 11 are absent.\"}",
+                    "{\"text\":\"Director: We are not studying an ecosystem. We are establishing a channel.\"}",
+                    "{\"text\":\"Research Lead: The replies are not coming from the creatures.\"}",
+                    "{\"text\":\"Director: Then stop calling them replies.\"}",
+                    "{\"text\":\"Research Lead: They are using our names.\"}",
+                    "{\"text\":\"Director: The names were provided to them.\"}",
+                    "{\"text\":\"Final line appears in a different ink: We did not provide the names.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / BOARD MINUTES — EXCERPT\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"O.R.B. / SIGNAL CALIBRATION\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"The receiver has no power source.\",\"italic\":true}",
+                  "{\"text\":\"The dial turns when nobody is looking at it.\",\"italic\":true}",
+                  "{\"text\":\"All four needles point below the lowest marked value.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
