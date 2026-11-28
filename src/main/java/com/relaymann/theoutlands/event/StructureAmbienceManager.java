@@ -54,7 +54,7 @@ public final class StructureAmbienceManager {
                     ? Math.max(250.0D, OutlandsConfig.STRUCTURE_MIN_DISTANCE.get() * 0.25D)
                     : Math.max(1_000.0D, OutlandsConfig.STRUCTURE_MIN_DISTANCE.get());
             double frequency = OutlandsConfig.STRUCTURE_CHANCE_MULTIPLIER.get() * (nightmare ? 2.5D : 1.0D);
-            String id=OutlandsStructureFeature.chooseLayout(seed,distance,forest,minimumDistance,frequency,nightmare);
+            String id=StructureLayoutPolicy.chooseLayout(seed,distance,forest,minimumDistance,frequency,nightmare,biome);
             if(id==null) continue;
             if(player.getRandom().nextInt(90)!=0) continue;
             play(player,id,bounds,now);
@@ -93,6 +93,11 @@ public final class StructureAmbienceManager {
             case "nightmare_signal_hollow" -> send(player,OutlandsSounds.STRUCTURE_NULL_CHAMBER.get(),x,y,z,0.12F,0.32F);
             case "orb_field_office" -> send(player,OutlandsSounds.STRUCTURE_RESEARCH.get(),x,y,z,0.22F,0.54F);
             case "orb_signal_station" -> send(player,OutlandsSounds.STRUCTURE_NULL_CHAMBER.get(),x,y,z,0.10F,0.28F);
+            case "first_station" -> send(player,OutlandsSounds.STRUCTURE_STATION.get(),x,y,z,0.20F,0.82F);
+            case "sunken_archive" -> send(player,OutlandsSounds.STRUCTURE_ARCHIVE.get(),x,y,z,0.12F,0.34F);
+            case "hollow_cathedral" -> send(player,OutlandsSounds.STRUCTURE_CATHEDRAL.get(),x,y,z,0.18F,0.38F);
+            case "observation_complex" -> send(player,OutlandsSounds.STRUCTURE_RESEARCH.get(),x,y,z,0.16F,0.48F);
+            case "origin_chamber" -> send(player,OutlandsSounds.STRUCTURE_NULL_CHAMBER.get(),x,y,z,0.08F,0.22F);
             default -> { return; }
         }
     }

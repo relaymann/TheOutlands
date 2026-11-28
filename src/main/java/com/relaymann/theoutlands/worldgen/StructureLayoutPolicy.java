@@ -11,18 +11,23 @@ public final class StructureLayoutPolicy {
             "nightmare_containment", "blood_moon_shrine", "nightmare_outpost", "black_site",
             "ranger_station", "mining_operation", "ruined_settlement", "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
             "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive",
-            "orb_field_office", "orb_signal_station"
+            "orb_field_office", "orb_signal_station", "first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber"
     };
 
     private StructureLayoutPolicy() {}
 
     public static String chooseLayout(long seed, double distance, boolean forest,
                                       double configuredMinimum, double multiplier) {
-        return chooseLayout(seed, distance, forest, configuredMinimum, multiplier, false);
+        return chooseLayout(seed, distance, forest, configuredMinimum, multiplier, false, forest ? "forest" : "plains");
     }
 
     public static String chooseLayout(long seed, double distance, boolean forest,
                                       double configuredMinimum, double multiplier, boolean nightmare) {
+        return chooseLayout(seed, distance, forest, configuredMinimum, multiplier, nightmare, forest ? "forest" : "plains");
+    }
+
+    public static String chooseLayout(long seed, double distance, boolean forest,
+                                      double configuredMinimum, double multiplier, boolean nightmare, String biome) {
         if (!Double.isFinite(distance) || distance < 0.0D || !Double.isFinite(configuredMinimum)
                 || distance < configuredMinimum || !Double.isFinite(multiplier) || multiplier <= 0.0D) return null;
         double scale = StructurePlacementPolicy.CELL_CHUNKS * StructurePlacementPolicy.CELL_CHUNKS * 4.0D;
@@ -53,6 +58,15 @@ public final class StructureLayoutPolicy {
         weights[27] = weight(distance, 42_000, 36_000, multiplier, scale);
         weights[28] = weight(distance, 9_000, 18_000, multiplier, scale);
         weights[29] = weight(distance, 32_000, 32_000, multiplier, scale);
+        boolean forestBiome = biome.contains("forest") || biome.contains("taiga") || biome.contains("grove") || biome.contains("wooded");
+        boolean coldBiome = biome.contains("snow") || biome.contains("frozen") || biome.contains("ice");
+        boolean sacredBiome = biome.contains("dark_forest") || biome.contains("badlands");
+        boolean originBiome = biome.contains("badlands") || biome.contains("windswept") || biome.contains("stony") || biome.contains("peaks");
+        weights[30] = forestBiome ? weight(distance, 18_000, 52_000, multiplier, scale) : 0;
+        weights[31] = coldBiome ? weight(distance, 28_000, 72_000, multiplier, scale) : 0;
+        weights[32] = sacredBiome ? weight(distance, 38_000, 96_000, multiplier, scale) : 0;
+        weights[33] = forestBiome ? weight(distance, 48_000, 118_000, multiplier, scale) : 0;
+        weights[34] = originBiome ? weight(distance, 70_000, 160_000, multiplier, scale) : 0;
 
         // These identities are never selected in ordinary Survival worlds.
         if (nightmare) {

@@ -1,0 +1,73 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Hollow Cathedral",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"No deity is named in the surviving inscriptions. Every altar faces the same empty space beneath the floor.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"The Hollow Cathedral\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Hollow Cathedral",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"The congregation register contains one entry: PRESENT. The date is tomorrow. The witness field contains your name, though the ink is old.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"The Hollow Cathedral\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Hollow Cathedral",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"The official report calls this a memorial. The prayer scratched into the stone asks the thing below to keep pretending it cannot hear.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"The Hollow Cathedral\",\"italic\":false}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ class OutlandsStructureSelectionTest {
             "boundary_monument", "ranger_station", "mining_operation", "ruined_settlement",
             "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
             "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive",
-            "orb_field_office", "orb_signal_station");
+            "orb_field_office", "orb_signal_station", "first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber");
 
     @Test
     void minimumDistanceAndDisabledFrequencyRejectSites() {
@@ -144,6 +144,23 @@ class OutlandsStructureSelectionTest {
         }
         assertTrue(fieldOffice, "The O.R.B. field office should be selectable");
         assertTrue(signalStation, "The deep O.R.B. signal station should be selectable");
+    }
+
+
+    @Test
+    void majorLoreSitesRespectBiomeAndProgressionGates() {
+        assertNull(StructureLayoutPolicy.chooseLayout(12L, 60_000.0D, false, 1_000.0D, 1.0D, false, "plains"));
+        assertNull(StructureLayoutPolicy.chooseLayout(12L, 27_999.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
+        boolean[] found = new boolean[5];
+        for (long seed = 0; seed < 1_000_000; seed++) {
+            found[0] |= "first_station".equals(StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D, false, "forest"));
+            found[1] |= "sunken_archive".equals(StructureLayoutPolicy.chooseLayout(seed, 80_000.0D, false, 1_000.0D, 1.0D, false, "snowy_plains"));
+            found[2] |= "hollow_cathedral".equals(StructureLayoutPolicy.chooseLayout(seed, 100_000.0D, false, 1_000.0D, 1.0D, false, "dark_forest"));
+            found[3] |= "observation_complex".equals(StructureLayoutPolicy.chooseLayout(seed, 120_000.0D, true, 1_000.0D, 1.0D, false, "taiga"));
+            found[4] |= "origin_chamber".equals(StructureLayoutPolicy.chooseLayout(seed, 160_000.0D, false, 1_000.0D, 1.0D, false, "badlands"));
+            if (found[0] && found[1] && found[2] && found[3] && found[4]) break;
+        }
+        for (boolean value : found) assertTrue(value);
     }
 
     @Test

@@ -17,7 +17,7 @@ STRUCTURE = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/OutlandsStr
 BASE_STRUCTURES = {"cabin","tower","bunker","shrine","observatory","archive","research_facility",
 "apostle_cathedral","forsaken_settlement","last_outpost","forgotten_station","null_chamber",
 "hollow_crypt","boundary_monument","first_expedition_station","pre_village_ruin",
-"impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station"}
+"impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station","first_station","sunken_archive","hollow_cathedral","observation_complex","origin_chamber"}
 NIGHTMARE_STRUCTURES = {"nightmare_containment","blood_moon_shrine","nightmare_outpost","black_site","nightmare_signal_hollow"}
 EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex","orb_field_office","orb_signal_station"}
 STRUCTURES = BASE_STRUCTURES | NIGHTMARE_STRUCTURES | EXPLORATION_STRUCTURES
@@ -148,6 +148,9 @@ def main():
     orb_text = json.dumps([orb_field, orb_signal])
     for marker in ("OUTER RESEARCH BUREAU", "CLASSIFICATION", "CONTAINMENT", "EXPEDITION", "BELLWETHER"):
         assert marker.lower() in orb_text.lower(), f"missing O.R.B. evidence marker: {marker}"
+    assert all(site in feature and site in policy for site in ("first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber"))
+    assert "chooseLayout(seed,distance,forest,minimumDistance,frequency,nightmare,biome)" in piece
+    assert "boolean coldBiome" in policy and "boolean sacredBiome" in policy and "boolean originBiome" in policy
     assert "orb_field_office" in feature and "orb_signal_station" in feature
     assert "orb_field_office" in policy and "orb_signal_station" in policy
     assert 'case "orb_field_office"' in ambience and 'case "orb_signal_station"' in ambience
