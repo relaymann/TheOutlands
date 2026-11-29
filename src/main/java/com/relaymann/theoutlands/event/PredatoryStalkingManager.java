@@ -90,7 +90,7 @@ public final class PredatoryStalkingManager {
             for (ServerPlayer player : level.players()) {
                 if (!eligible(player)) continue;
                 List<Mob> nearby = level.getEntitiesOfClass(Mob.class,
-                        player.getBoundingBox().inflate(48.0D),
+                        player.getBoundingBox().inflate(72.0D),
                         mob -> mob.isAlive() && personality(mob) != null);
                 for (Mob mob : nearby) {
                     if (!processed.add(mob.getUUID())) continue;
@@ -161,7 +161,8 @@ public final class PredatoryStalkingManager {
 
     private static void applyPersonality(Mob mob, Player target, ServerLevel level) {
         Personality profile = personality(mob);
-        if (profile == null || mob.tickCount % 20 != 0 || !mob.getNavigation().isDone()) return;
+        if (profile == null || mob.tickCount % 20 != 0
+                || (!mob.getNavigation().isDone() && mob.tickCount % 60 != 0)) return;
         double distance = mob.distanceToSqr(target);
         if (distance < profile.minimumRange() * profile.minimumRange()
                 || distance > profile.maximumRange() * profile.maximumRange()) return;
@@ -189,33 +190,38 @@ public final class PredatoryStalkingManager {
                 if (seen && distance > 64.0D) destination = flankPoint(mob, target, true);
             }
             case PURSUIT, INEVITABLE -> {
-                // Their native goals handle the attack. The director only corrects a
-                // stale route after the player crosses a doorway or changes floors.
                 if (!seen && distance > 100.0D) destination = lastKnown(mob);
+                else if (distance > 36.0D) destination = target.position();
             }
             case SUBTERRANEAN -> {
                 if (distance > 100.0D && seen) destination = target.position().add(target.getDeltaMovement().scale(5.0D));
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
             case TERRITORIAL, STATUE, DOMINANT -> {
                 // These entities hold ground unless their own goal has a target.
                 if (distance < 196.0D && seen) mob.getNavigation().stop();
             }
             case CHARGE -> {
-                // Preserve the Agitated One's wind-up and charge sequence.
                 if (seen && distance > 36.0D) destination = target.position();
             }
             case CALLER -> {
                 if (seen && distance > 400.0D) destination = flankPoint(mob, target, true);
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
             case PATROL -> {
                 if (!seen && distance > 144.0D) destination = lastKnown(mob);
+                else if (seen && distance > 36.0D) destination = target.position();
             }
             case PILGRIM -> {
                 if (seen && distance > 256.0D) destination = flankPoint(mob, target, false);
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
         }
         if (destination != null && level.isLoaded(BlockPos.containing(destination))) {
-            mob.getNavigation().moveTo(destination.x, destination.y, destination.z, profile.speed());
+            boolean routed = mob.getNavigation().moveTo(destination.x, destination.y, destination.z, profile.speed());
+            if (!routed && profile.style() != Style.OBSERVE && profile.style() != Style.DECOY) {
+                mob.getNavigation().moveTo(target, profile.speed());
+            }
             BEHAVIOR_COOLDOWNS.put(mob.getUUID(), now + profile.cooldown());
         }
     }
