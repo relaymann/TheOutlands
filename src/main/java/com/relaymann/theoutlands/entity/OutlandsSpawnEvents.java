@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
 import java.util.List;
 
+/** Server-side habitat rules and distance/threat-budget balancing for natural spawns. */
 @EventBusSubscriber(modid = TheOutlands.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class OutlandsSpawnEvents {
 
@@ -75,7 +76,8 @@ public final class OutlandsSpawnEvents {
         if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) return true;
 
         ServerLevel serverLevel = level.getLevel();
-
+        // Almighty has its own End-only rarity rule and is deliberately outside
+        // the Overworld distance progression and encounter budget.
         if (!serverLevel.dimension().equals(Level.OVERWORLD) || type == OutlandsEntities.ALMIGHTY.get()) return true;
 
         boolean nightmare = NightmareMode.isEnabled(serverLevel);
@@ -93,14 +95,21 @@ public final class OutlandsSpawnEvents {
         double minimumDistance = profile.minimumDistance();
         int denominator = profile.rarityMultiplier();
         if (nightmare) {
-
+            // Preserve each creature's intended territory while maintaining a
+            // 900-block opening buffer around world spawn. Nightmare rarity is
+            // intentionally not divided down: doing so caused early mob floods.
             minimumDistance = com.relaymann.theoutlands.NightmareBalancePolicy
                     .nightmareMinimumSpawnDistance(minimumDistance);
         }
         if (distance < minimumDistance) return false;
 
+        // Distance is a progression gate, not a second rarity penalty. Once an
+        // entity reaches its intended territory, only its own rarity applies.
         if (denominator > 1 && random.nextInt(denominator) != 0) return false;
 
+        // Budget around the candidate spawn location rather than the nearest
+        // player. This also constrains chunk-generation spawns, which can run
+        // before a player is close enough to be found.
         boolean bloodMoon = nightmare && NightmareModeManager.isBloodMoonActive(serverLevel);
         int pressureTier = nightmare
                 ? com.relaymann.theoutlands.NightmareBalancePolicy.pressureTier(serverLevel.getDayTime(), distance) : 0;
@@ -146,34 +155,38 @@ public final class OutlandsSpawnEvents {
     }
 
     private static SpawnProfile profile(EntityType<?> type) {
-
-        if (type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.DREDGE.get()
-                || type == OutlandsEntities.STALKER.get()) return new SpawnProfile(250.0D, 1, 1);
-        if (type == OutlandsEntities.NIGHTMARE_HOUND.get()) return new SpawnProfile(500.0D, 2, 2);
-        if (type == OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get()) return new SpawnProfile(750.0D, 2, 2);
-        if (type == OutlandsEntities.NIGHTMARE_WATCHER.get()) return new SpawnProfile(1_000.0D, 3, 3);
-        if (type == OutlandsEntities.NIGHTMARE_UNBOUND.get()) return new SpawnProfile(1_500.0D, 4, 4);
-        if (type == OutlandsEntities.NIGHTMARE_WARDENED.get()) return new SpawnProfile(2_500.0D, 6, 5);
-        if (type == OutlandsEntities.HUNTER.get() || type == OutlandsEntities.OBSERVER.get()
-                || type == OutlandsEntities.BURROWER.get() || type == OutlandsEntities.MIMIC.get()) {
-            return new SpawnProfile(500.0D, 2, 1);
-        }
-        if (type == OutlandsEntities.HOWLER.get() || type == OutlandsEntities.PILGRIM.get()) {
-            return new SpawnProfile(600.0D, 2, 1);
-        }
-        if (type == OutlandsEntities.CAVE_JAR.get()) return new SpawnProfile(750.0D, 3, 1);
-        if (type == OutlandsEntities.CEILING_DWELLER.get()) return new SpawnProfile(900.0D, 3, 2);
-        if (type == OutlandsEntities.STILLBORN_STATUE.get()
-                || type == OutlandsEntities.AGITATED_ONE.get()) return new SpawnProfile(900.0D, 3, 2);
-        if (type == OutlandsEntities.COLOSSUS.get()) return new SpawnProfile(3_000.0D, 6, 5);
-        if (type == OutlandsEntities.NULL.get() || type == OutlandsEntities.NULL_APOSTLE.get()) {
-            return new SpawnProfile(2_000.0D, 4, 3);
-        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        double minimumDistance = com.relaymann.theoutlands.event.EncounterReliabilityPolicy
+                .creatureMinimumDistance(id, false);
         if (type == OutlandsEntities.FEAR.get()) {
-            return new SpawnProfile(OutlandsConfig.FEAR_FIRST_APPEARANCE_DISTANCE.get(), 8, 6);
+            minimumDistance = OutlandsConfig.FEAR_FIRST_APPEARANCE_DISTANCE.get();
+            return new SpawnProfile(minimumDistance, 8, 6);
         }
         if (type == OutlandsEntities.DEATH.get()) {
-            return new SpawnProfile(OutlandsConfig.DEATH_FIRST_APPEARANCE_DISTANCE.get(), 8, 10);
+            minimumDistance = OutlandsConfig.DEATH_FIRST_APPEARANCE_DISTANCE.get();
+            return new SpawnProfile(minimumDistance, 8, 10);
+        }
+        if (type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.DREDGE.get()
+                || type == OutlandsEntities.STALKER.get()) return new SpawnProfile(minimumDistance, 1, 1);
+        if (type == OutlandsEntities.NIGHTMARE_HOUND.get()
+                || type == OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get()) {
+            return new SpawnProfile(minimumDistance, 2, 2);
+        }
+        if (type == OutlandsEntities.NIGHTMARE_WATCHER.get()) return new SpawnProfile(minimumDistance, 3, 3);
+        if (type == OutlandsEntities.NIGHTMARE_UNBOUND.get()) return new SpawnProfile(minimumDistance, 4, 4);
+        if (type == OutlandsEntities.NIGHTMARE_WARDENED.get()) return new SpawnProfile(minimumDistance, 6, 5);
+        if (type == OutlandsEntities.HUNTER.get() || type == OutlandsEntities.OBSERVER.get()
+                || type == OutlandsEntities.BURROWER.get() || type == OutlandsEntities.MIMIC.get()
+                || type == OutlandsEntities.HOWLER.get() || type == OutlandsEntities.PILGRIM.get()) {
+            return new SpawnProfile(minimumDistance, 2, 1);
+        }
+        if (type == OutlandsEntities.CAVE_JAR.get()) return new SpawnProfile(minimumDistance, 3, 1);
+        if (type == OutlandsEntities.CEILING_DWELLER.get()
+                || type == OutlandsEntities.STILLBORN_STATUE.get()
+                || type == OutlandsEntities.AGITATED_ONE.get()) return new SpawnProfile(minimumDistance, 3, 2);
+        if (type == OutlandsEntities.COLOSSUS.get()) return new SpawnProfile(minimumDistance, 6, 5);
+        if (type == OutlandsEntities.NULL.get() || type == OutlandsEntities.NULL_APOSTLE.get()) {
+            return new SpawnProfile(minimumDistance, 4, 3);
         }
         return null;
     }
@@ -229,6 +242,7 @@ public final class OutlandsSpawnEvents {
                 && level.getBrightness(LightLayer.BLOCK, pos) <= 8
                 && pos.getY() <= 80;
     }
+
 
     private static boolean pilgrimSpawn(EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
