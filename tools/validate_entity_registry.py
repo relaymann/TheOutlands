@@ -330,7 +330,7 @@ def audit_once():
     reliability_policy = read("java/com/relaymann/theoutlands/event/EncounterReliabilityPolicy.java")
     required_spawn_rules = [
         "ENTITY_SPAWN_BALANCE_ENABLED",
-        "EncounterReliabilityPolicy.creatureMinimumDistance(id, false)",
+        "creatureMinimumDistance(id, false)",
         "new SpawnProfile(minimumDistance, 1, 1)",
         "new SpawnProfile(minimumDistance, 2, 2)",
         "new SpawnProfile(minimumDistance, 3, 1)",
