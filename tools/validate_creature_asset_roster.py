@@ -59,6 +59,13 @@ monster_source = read(JAVA / "entity/OutlandsGeoMonster.java")
 sound_source = read(JAVA / "sound/OutlandsSounds.java")
 animations = json.loads((ASSETS / "animations/entity/outlands_monster.animation.json").read_text(encoding="utf-8"))["animations"]
 
+def list_block(source, name):
+    match = re.search(name + r"\\s*=\\s*List\\.of\\((.*?)\\);", source, re.S)
+    if not match:
+        raise SystemExit("Missing entity list: " + name)
+    return set(re.findall(r'"([a-z0-9_]+)"', match.group(1)))
+
+
 rosters = {
     "anatomy generator": ids_block(anatomy_source, "IDS"),
     "anatomy validator": ids_block(anatomy_validator, "IDS"),
@@ -66,7 +73,7 @@ rosters = {
     "audio profiles": block_keys(audio_source, "CREATURE_AUDIO_PROFILES"),
     "audio validator": ids_block(audio_validator, "IDS"),
     "package validator": ids_block(package_validator, "CREATURE_IDS"),
-    "entity animation controller": ids_block(monster_source, "CREATURE_IDS"),
+    "entity animation controller": list_block(monster_source, "CREATURE_IDS"),
     "sound registry": set(re.findall(r'"([a-z0-9_]+)"', re.search(
         r"CREATURE_AUDIO_IDS\s*=\s*List\.of\((.*?)\);", sound_source, re.S
     ).group(1))),
