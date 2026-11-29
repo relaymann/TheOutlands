@@ -61,6 +61,15 @@ class EncounterReliabilityPolicyTest {
     }
 
     @Test
+    void surfaceEncounterPlacementToleratesUnevenTerrainWithoutAcceptingRemoteHeights() {
+        assertTrue(EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(80.0D, 56.0D));
+        assertTrue(EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(56.0D, 80.0D));
+        assertFalse(EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(80.01D, 56.0D));
+        assertFalse(EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(Double.NaN, 56.0D));
+        assertFalse(EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(80.0D, Double.POSITIVE_INFINITY));
+    }
+
+    @Test
     void nightmareEncountersBeginAndRepeatMoreFrequently() {
         assertTrue(EncounterReliabilityPolicy.initialDelayTicks(true)
                 < EncounterReliabilityPolicy.initialDelayTicks(false));
