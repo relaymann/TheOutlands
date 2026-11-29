@@ -11,7 +11,8 @@ public final class EncounterReliabilityPolicy {
 
     public static double creatureMinimumDistance(String creatureId, boolean nightmare) {
         double minimum = switch (creatureId) {
-            case "nightmare_hound", "stalker", "lurker", "dredge" -> 250.0D;
+            case "stalker", "lurker", "dredge" -> 250.0D;
+            case "nightmare_hound" -> 500.0D;
             case "nightmare_false_survivor", "cave_jar" -> 750.0D;
             case "nightmare_watcher", "nightmare_unbound", "nightmare_wardened" -> switch (creatureId) {
                 case "nightmare_watcher" -> 1_000.0D;
