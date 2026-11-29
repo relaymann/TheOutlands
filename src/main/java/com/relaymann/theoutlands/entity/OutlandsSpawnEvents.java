@@ -155,35 +155,38 @@ public final class OutlandsSpawnEvents {
     }
 
     private static SpawnProfile profile(EntityType<?> type) {
-        // Common territorial hunters begin close enough that a normal first
-        // session reliably encounters the mod, without flooding the spawn area.
-        if (type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.DREDGE.get()
-                || type == OutlandsEntities.STALKER.get()) return new SpawnProfile(250.0D, 1, 1);
-        if (type == OutlandsEntities.NIGHTMARE_HOUND.get()) return new SpawnProfile(500.0D, 2, 2);
-        if (type == OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get()) return new SpawnProfile(750.0D, 2, 2);
-        if (type == OutlandsEntities.NIGHTMARE_WATCHER.get()) return new SpawnProfile(1_000.0D, 3, 3);
-        if (type == OutlandsEntities.NIGHTMARE_UNBOUND.get()) return new SpawnProfile(1_500.0D, 4, 4);
-        if (type == OutlandsEntities.NIGHTMARE_WARDENED.get()) return new SpawnProfile(2_500.0D, 6, 5);
-        if (type == OutlandsEntities.HUNTER.get() || type == OutlandsEntities.OBSERVER.get()
-                || type == OutlandsEntities.BURROWER.get() || type == OutlandsEntities.MIMIC.get()) {
-            return new SpawnProfile(500.0D, 2, 1);
-        }
-        if (type == OutlandsEntities.HOWLER.get() || type == OutlandsEntities.PILGRIM.get()) {
-            return new SpawnProfile(600.0D, 2, 1);
-        }
-        if (type == OutlandsEntities.CAVE_JAR.get()) return new SpawnProfile(750.0D, 3, 1);
-        if (type == OutlandsEntities.CEILING_DWELLER.get()) return new SpawnProfile(900.0D, 3, 2);
-        if (type == OutlandsEntities.STILLBORN_STATUE.get()
-                || type == OutlandsEntities.AGITATED_ONE.get()) return new SpawnProfile(900.0D, 3, 2);
-        if (type == OutlandsEntities.COLOSSUS.get()) return new SpawnProfile(3_000.0D, 6, 5);
-        if (type == OutlandsEntities.NULL.get() || type == OutlandsEntities.NULL_APOSTLE.get()) {
-            return new SpawnProfile(2_000.0D, 4, 3);
-        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        double minimumDistance = com.relaymann.theoutlands.event.EncounterReliabilityPolicy
+                .creatureMinimumDistance(id, false);
         if (type == OutlandsEntities.FEAR.get()) {
-            return new SpawnProfile(OutlandsConfig.FEAR_FIRST_APPEARANCE_DISTANCE.get(), 8, 6);
+            minimumDistance = OutlandsConfig.FEAR_FIRST_APPEARANCE_DISTANCE.get();
+            return new SpawnProfile(minimumDistance, 8, 6);
         }
         if (type == OutlandsEntities.DEATH.get()) {
-            return new SpawnProfile(OutlandsConfig.DEATH_FIRST_APPEARANCE_DISTANCE.get(), 8, 10);
+            minimumDistance = OutlandsConfig.DEATH_FIRST_APPEARANCE_DISTANCE.get();
+            return new SpawnProfile(minimumDistance, 8, 10);
+        }
+        if (type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.DREDGE.get()
+                || type == OutlandsEntities.STALKER.get()) return new SpawnProfile(minimumDistance, 1, 1);
+        if (type == OutlandsEntities.NIGHTMARE_HOUND.get()
+                || type == OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get()) {
+            return new SpawnProfile(minimumDistance, 2, 2);
+        }
+        if (type == OutlandsEntities.NIGHTMARE_WATCHER.get()) return new SpawnProfile(minimumDistance, 3, 3);
+        if (type == OutlandsEntities.NIGHTMARE_UNBOUND.get()) return new SpawnProfile(minimumDistance, 4, 4);
+        if (type == OutlandsEntities.NIGHTMARE_WARDENED.get()) return new SpawnProfile(minimumDistance, 6, 5);
+        if (type == OutlandsEntities.HUNTER.get() || type == OutlandsEntities.OBSERVER.get()
+                || type == OutlandsEntities.BURROWER.get() || type == OutlandsEntities.MIMIC.get()
+                || type == OutlandsEntities.HOWLER.get() || type == OutlandsEntities.PILGRIM.get()) {
+            return new SpawnProfile(minimumDistance, 2, 1);
+        }
+        if (type == OutlandsEntities.CAVE_JAR.get()) return new SpawnProfile(minimumDistance, 3, 1);
+        if (type == OutlandsEntities.CEILING_DWELLER.get()
+                || type == OutlandsEntities.STILLBORN_STATUE.get()
+                || type == OutlandsEntities.AGITATED_ONE.get()) return new SpawnProfile(minimumDistance, 3, 2);
+        if (type == OutlandsEntities.COLOSSUS.get()) return new SpawnProfile(minimumDistance, 6, 5);
+        if (type == OutlandsEntities.NULL.get() || type == OutlandsEntities.NULL_APOSTLE.get()) {
+            return new SpawnProfile(minimumDistance, 4, 3);
         }
         return null;
     }

@@ -20,6 +20,9 @@ class EncounterReliabilityPolicyTest {
         assertEquals(900.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_hound", true));
         assertEquals(1_275.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_unbound", true));
         assertEquals(2_125.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_wardened", true));
+        assertEquals(900.0D, EncounterReliabilityPolicy.creatureMinimumDistance("stillborn_statue", true));
+        assertEquals(2_550.0D, EncounterReliabilityPolicy.creatureMinimumDistance("colossus", true));
+        assertEquals(1_700.0D, EncounterReliabilityPolicy.creatureMinimumDistance("null", true));
     }
 
     @Test
