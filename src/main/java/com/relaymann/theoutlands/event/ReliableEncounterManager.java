@@ -124,7 +124,7 @@ public final class ReliableEncounterManager {
             if (!level.hasChunkAt(new BlockPos(x, Mth.floor(player.getY()), z))) continue;
             int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (!underground) {
-                if (Math.abs(surfaceY - player.getY()) > 14.0D) continue;
+                if (!EncounterReliabilityPolicy.surfaceSpawnHeightAllowed(surfaceY, player.getY())) continue;
                 if (trySpawn(level, player, type, new BlockPos(x, surfaceY, z))) return true;
                 continue;
             }
