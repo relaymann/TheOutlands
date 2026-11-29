@@ -66,7 +66,7 @@ for entity in IDS:
                 if len(uv)<2 or uv[0]<0 or uv[1]<0 or uv[0]>=rig["description"]["texture_width"] or uv[1]>=rig["description"]["texture_height"]:
                     raise SystemExit("%s has an out-of-atlas anatomical UV on %s"%(entity,bone["name"]))
     sets[entity]=anatomy
-    for action in ("idle","walk","sprint","attack","death"):
+    for action in ("idle","walk","sprint","attack","death","alert"):
         clip=animations.get("animation.outlands."+action+"_"+entity)
         if not clip: raise SystemExit("Missing "+action+" clip for "+entity)
         missing=anatomy-set(clip.get("bones",{}))
@@ -83,11 +83,28 @@ for entity in IDS:
             raise SystemExit("%s %s lacks body weight transfer"% (entity,action))
         if action=="death" and abs(float(list(body_position.values())[-1][1]))<0.5:
             raise SystemExit("%s death lacks a final collapse pose"%entity)
+        if action=="alert":
+            if clip.get("loop") is not True:
+                raise SystemExit("%s alert is not a looping awareness pose"%entity)
+            for bone_name in anatomy:
+                track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
+                moving=any(isinstance(value,list) and any(abs(float(v))>0 for v in value[:3]) for value in track.values())
+                if not moving: raise SystemExit("%s alert has a static anatomy bone: %s"%(entity,bone_name))
         if entity in ("burrower","dredge","howler","nightmare_hound","cave_jar","ceiling_dweller","mimic","death","almighty","colossus","fear","null","null_apostle","nightmare_unbound","nightmare_wardened","nightmare_watcher") and action in ("sprint","attack"):
             for bone_name in anatomy:
                 track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
                 moving=any(isinstance(value,list) and any(abs(float(v))>0 for v in value[:3]) for value in track.values())
                 if not moving: raise SystemExit("%s %s has a static beast anatomy bone: %s"%(entity,action,bone_name))
+for name,clip in animations.items():
+    duration=float(clip.get("animation_length",0))
+    if duration<=0: raise SystemExit("Invalid animation duration: "+name)
+    for bone_name,channels in clip.get("bones",{}).items():
+        for channel in ("rotation","position","scale"):
+            for key in channels.get(channel,{}):
+                try: time=float(key)
+                except ValueError: raise SystemExit("Invalid keyframe time in "+name)
+                if time<0 or time>duration+0.001:
+                    raise SystemExit("Keyframe outside animation duration: "+name+" "+bone_name)
 if len({tuple(sorted(v)) for v in sets.values()})!=len(IDS):
     raise SystemExit("Creature anatomy signatures are not individually distinct")
 print("Anatomy audit passed: 24 unique rigs, %d anatomical bones, 120 fully articulated creature clips."%sum(map(len,sets.values())))
