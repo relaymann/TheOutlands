@@ -64,6 +64,8 @@ public final class OutlandsStructureFeature {
                 case "pre_village_ruin" -> preVillageRuin(level,coreX,surfaceY,coreZ,random);
                 case "impossible_cartography_site" -> impossibleCartographySite(level,coreX,surfaceY,coreZ,random);
                 case "strata_archive" -> strataArchive(level,coreX,surfaceY,coreZ,random);
+                case "orb_field_office" -> orbFieldOffice(level,coreX,surfaceY,coreZ,random);
+                case "orb_signal_station" -> orbSignalStation(level,coreX,surfaceY,coreZ,random);
                 default -> { return; }
             }
             expand(id,level,x,surfaceY,z);
@@ -106,6 +108,32 @@ public final class OutlandsStructureFeature {
                 room(l,x+2,d,z+18,12,10,5,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.BOOKSHELF.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
                 room(l,x+34,d,z+18,12,10,5,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.BOOKSHELF.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
                 hallX(l,x+14,d,z+22,20,Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+            }
+            case "orb_field_office" -> {
+                int d=y-16;
+                room(l,x+3,d,z+3,42,42,6,Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.GRAY_CONCRETE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                room(l,x+7,d+1,z+7,12,12,4,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                room(l,x+27,d+1,z+7,12,12,4,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                room(l,x+7,d+1,z+27,12,12,4,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                room(l,x+27,d+1,z+27,12,12,4,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                hallX(l,x+19,d+1,z+22,8,Blocks.IRON_BARS.defaultBlockState());
+                p(l,x+23,d+2,z+23,Blocks.REDSTONE_LAMP.defaultBlockState());
+                p(l,x+23,d+3,z+23,Blocks.LIGHTNING_ROD.defaultBlockState());
+            }
+            case "orb_signal_station" -> {
+                int d=y-32;
+                room(l,x+2,d,z+2,44,44,8,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState(),Blocks.DEEPSLATE_TILES.defaultBlockState());
+                room(l,x+12,d+1,z+12,22,22,7,Blocks.CRYING_OBSIDIAN.defaultBlockState(),Blocks.BLACKSTONE.defaultBlockState(),Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                for(int[] q:new int[][]{{8,8},{37,8},{8,37},{37,37}}) {
+                    obelisk(l,x+q[0],d+1,z+q[1],7,Blocks.COPPER_BLOCK.defaultBlockState());
+                    p(l,x+q[0],d+8,z+q[1],Blocks.LIGHTNING_ROD.defaultBlockState());
+                }
+                for(int a=14;a<=32;a+=6) {
+                    p(l,x+a,d+2,z+23,Blocks.AMETHYST_BLOCK.defaultBlockState());
+                    p(l,x+23,d+2,z+a,Blocks.AMETHYST_BLOCK.defaultBlockState());
+                }
+                p(l,x+23,d+2,z+23,Blocks.SCULK_CATALYST.defaultBlockState());
+                p(l,x+23,d+3,z+23,Blocks.RESPAWN_ANCHOR.defaultBlockState());
             }
             case "research_facility" -> {
                 int d=y-12;
@@ -208,10 +236,42 @@ public final class OutlandsStructureFeature {
         }
     }
 
+    private static void orbFieldOffice(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-4;
+        room(l,ox+5,floor,oz+5,38,38,6,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.GRAY_CONCRETE.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+        for(int[] q:new int[][]{{9,9},{34,9},{9,34},{34,34}}) {
+            p(l,ox+q[0],floor+1,oz+q[1],Blocks.IRON_BARS.defaultBlockState());
+            p(l,ox+q[0],floor+2,oz+q[1],Blocks.REDSTONE_LAMP.defaultBlockState());
+        }
+        p(l,ox+23,floor+1,oz+23,Blocks.LECTERN.defaultBlockState());
+        p(l,ox+16,floor+1,oz+23,Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+        p(l,ox+30,floor+1,oz+23,Blocks.BARREL.defaultBlockState());
+        p(l,ox+23,floor+1,oz+15,Blocks.CAULDRON.defaultBlockState());
+        for(int yy=floor-1;yy>=surface-13;yy--) {
+            for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++) air(l,ox+23+dx,yy,oz+23+dz);
+            p(l,ox+23,yy,oz+23,Blocks.CHAIN.defaultBlockState());
+        }
+        chest(l,ox+23,floor+1,oz+31,"theoutlands:structures/orb_field_office",r);
+    }
+
+    private static void orbSignalStation(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-32;
+        room(l,ox+3,floor,oz+3,42,42,8,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState(),Blocks.DEEPSLATE_TILES.defaultBlockState());
+        room(l,ox+12,floor+1,oz+12,24,24,8,Blocks.CRYING_OBSIDIAN.defaultBlockState(),Blocks.BLACKSTONE.defaultBlockState(),Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+        for(int[] q:new int[][]{{8,8},{37,8},{8,37},{37,37}}) obelisk(l,ox+q[0],floor+1,oz+q[1],7,Blocks.COPPER_BLOCK.defaultBlockState());
+        for(int a=15;a<=33;a+=6) {
+            p(l,ox+a,floor+2,oz+23,Blocks.AMETHYST_BLOCK.defaultBlockState());
+            p(l,ox+23,floor+2,oz+a,Blocks.AMETHYST_BLOCK.defaultBlockState());
+        }
+        p(l,ox+23,floor+2,oz+23,Blocks.SCULK_CATALYST.defaultBlockState());
+        chest(l,ox+23,floor+1,oz+34,"theoutlands:structures/orb_signal_station",r);
+    }
+
     private static boolean isNewExplorationSite(String id) {
         return id.equals("ranger_station") || id.equals("mining_operation")
                 || id.equals("ruined_settlement") || id.equals("observation_tower")
-                || id.equals("subterranean_complex") || id.equals("nightmare_signal_hollow");
+                || id.equals("subterranean_complex") || id.equals("nightmare_signal_hollow")
+                || id.equals("orb_field_office") || id.equals("orb_signal_station");
     }
 
     private static void rangerStation(WorldGenLevel l,int x,int y,int z,RandomSource r) {

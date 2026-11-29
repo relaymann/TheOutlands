@@ -11,7 +11,8 @@ class OutlandsStructureSelectionTest {
             "last_outpost", "forgotten_station", "null_chamber", "hollow_crypt",
             "boundary_monument", "ranger_station", "mining_operation", "ruined_settlement",
             "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
-            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive");
+            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive",
+            "orb_field_office", "orb_signal_station");
 
     @Test
     void minimumDistanceAndDisabledFrequencyRejectSites() {
@@ -125,6 +126,24 @@ class OutlandsStructureSelectionTest {
             String early = StructureLayoutPolicy.chooseLayout(seed, 3_000.0D, false, 1_000.0D, 1.0D);
             assertTrue(early == null || !archaeological.contains(early));
         }
+    }
+
+    @Test
+    void orbFacilitiesAreDiscoverableAtTheirIntendedProgressionDistances() {
+        boolean fieldOffice = false;
+        boolean signalStation = false;
+        for (long seed = 0; seed < 250_000; seed++) {
+            String field = StructureLayoutPolicy.chooseLayout(seed, 20_000.0D, false, 1_000.0D, 1.0D);
+            String deep = StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, false, 1_000.0D, 1.0D);
+            fieldOffice |= "orb_field_office".equals(field) || "orb_field_office".equals(deep);
+            signalStation |= "orb_signal_station".equals(deep);
+            String early = StructureLayoutPolicy.chooseLayout(seed, 8_999.0D, false, 1_000.0D, 1.0D);
+            assertNotEquals("orb_field_office", early);
+            assertNotEquals("orb_signal_station", early);
+            if (fieldOffice && signalStation) break;
+        }
+        assertTrue(fieldOffice, "The O.R.B. field office should be selectable");
+        assertTrue(signalStation, "The deep O.R.B. signal station should be selectable");
     }
 
     @Test

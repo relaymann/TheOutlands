@@ -91,6 +91,8 @@ public final class StructureAmbienceManager {
             case "observation_tower" -> send(player,OutlandsSounds.STRUCTURE_TOWER.get(),x,y,z,0.16F,0.62F);
             case "subterranean_complex" -> send(player,OutlandsSounds.STRUCTURE_RESEARCH.get(),x,y,z,0.18F,0.40F);
             case "nightmare_signal_hollow" -> send(player,OutlandsSounds.STRUCTURE_NULL_CHAMBER.get(),x,y,z,0.12F,0.32F);
+            case "orb_field_office" -> send(player,OutlandsSounds.STRUCTURE_RESEARCH.get(),x,y,z,0.22F,0.54F);
+            case "orb_signal_station" -> send(player,OutlandsSounds.STRUCTURE_NULL_CHAMBER.get(),x,y,z,0.10F,0.28F);
             default -> { return; }
         }
     }

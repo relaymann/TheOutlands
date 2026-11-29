@@ -10,7 +10,8 @@ public final class StructureLayoutPolicy {
             "forgotten_station", "null_chamber", "hollow_crypt", "boundary_monument",
             "nightmare_containment", "blood_moon_shrine", "nightmare_outpost", "black_site",
             "ranger_station", "mining_operation", "ruined_settlement", "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
-            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive"
+            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive",
+            "orb_field_office", "orb_signal_station"
     };
 
     private StructureLayoutPolicy() {}
@@ -50,6 +51,8 @@ public final class StructureLayoutPolicy {
         weights[25] = weight(distance, 24_000, 28_000, multiplier, scale);
         weights[26] = weight(distance, 16_000, 24_000, multiplier, scale);
         weights[27] = weight(distance, 42_000, 36_000, multiplier, scale);
+        weights[28] = weight(distance, 9_000, 18_000, multiplier, scale);
+        weights[29] = weight(distance, 32_000, 32_000, multiplier, scale);
 
         // These identities are never selected in ordinary Survival worlds.
         if (nightmare) {
