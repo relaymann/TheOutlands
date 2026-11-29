@@ -97,7 +97,9 @@ public final class ReliableEncounterManager {
                     OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get(), OutlandsEntities.NIGHTMARE_UNBOUND.get());
         } else if (underground) {
             candidates = List.of(OutlandsEntities.BURROWER.get(), OutlandsEntities.DREDGE.get(),
-                    OutlandsEntities.CAVE_JAR.get());
+                    OutlandsEntities.CAVE_JAR.get(), OutlandsEntities.STALKER.get(),
+                    OutlandsEntities.HUNTER.get(), OutlandsEntities.MIMIC.get(),
+                    OutlandsEntities.OBSERVER.get(), OutlandsEntities.HOWLER.get());
         } else {
             candidates = List.of(OutlandsEntities.STALKER.get(), OutlandsEntities.HUNTER.get(),
                     OutlandsEntities.MIMIC.get(), OutlandsEntities.OBSERVER.get(),
