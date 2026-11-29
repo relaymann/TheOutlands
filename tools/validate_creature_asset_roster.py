@@ -34,7 +34,25 @@ def block_keys(source, name):
             depth -= 1
             if depth == 0:
                 break
-    return set(re.findall(r'^\s*"([a-z0-9_]+)"\s*:', source[opening:end + 1], re.M))
+    return set(re.findall(r'"([a-z0-9_]+)"\s*:', source[opening:end + 1]))
+
+
+def block_values(source, name):
+    marker = name + " = {"
+    start = source.find(marker)
+    if start < 0:
+        raise SystemExit("Missing source mapping: " + name)
+    opening = source.find("{", start)
+    depth = 0
+    end = opening
+    for end in range(opening, len(source)):
+        if source[end] == "{":
+            depth += 1
+        elif source[end] == "}":
+            depth -= 1
+            if depth == 0:
+                break
+    return set(re.findall(r':\s*"([a-z0-9_]+)"', source[opening:end + 1]))
 
 
 def ids_block(source, name):
@@ -84,7 +102,12 @@ rosters = {
 }
 
 for label, roster in rosters.items():
+    if label == "family scale standards":
+        continue
     fail(label, registered, roster)
+
+fail("family scale standards", block_values(anatomy_source, "FAMILY"),
+     rosters["family scale standards"])
 
 for required in ("ALERT_VARIANTS", "DATA_ALERTING", "defineSynchedData",
                  "getEntityData().get(DATA_ALERTING)", "getEntityData().set(DATA_ALERTING, alerting)"):
