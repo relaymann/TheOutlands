@@ -37,10 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * NIGHTMARE-only encounter director. Events are diegetic: no chat narration,
- * forced movement, permanent terrain edits, or chunk-forcing spawn attempts.
- */
+
 @EventBusSubscriber(modid = TheOutlands.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public final class NightmareModeManager {
     private static final Map<UUID, Long> NEXT_EVENT = new ConcurrentHashMap<>();
@@ -51,7 +48,6 @@ public final class NightmareModeManager {
     private static final Map<String, StructureState> ACTIVE_STRUCTURES = new ConcurrentHashMap<>();
     private static final Map<UUID, PursuitMemory> PURSUIT_MEMORY = new ConcurrentHashMap<>();
     private static List<net.minecraft.world.entity.EntityType<? extends Mob>> threatTypes() {
-        // Resolve deferred entity holders only after registries have completed loading.
         return List.of(OutlandsEntities.STALKER.get(), OutlandsEntities.HUNTER.get(),
                 OutlandsEntities.LURKER.get(), OutlandsEntities.DREDGE.get(),
                 OutlandsEntities.MIMIC.get(), OutlandsEntities.OBSERVER.get(),
@@ -97,6 +93,10 @@ public final class NightmareModeManager {
                 double dx = player.getX() - level.getSharedSpawnPos().getX();
                 double dz = player.getZ() - level.getSharedSpawnPos().getZ();
                 double distanceFromSpawn = Math.sqrt(dx * dx + dz * dz);
+                if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)) {
+                    NEXT_EVENT.remove(player.getUUID());
+                    continue;
+                }
                 Long next = NEXT_EVENT.get(player.getUUID());
                 if (next == null) {
                     int delay = nextEventDelay(player, level.getDayTime(), distanceFromSpawn);
@@ -150,7 +150,7 @@ public final class NightmareModeManager {
         }
     }
 
-    /** A very rare three-form encounter with no announcement or explanatory reward. */
+    
     private static void hollowEncounter(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.14F, 0.36F);
         spawnThreat(player, OutlandsEntities.NIGHTMARE_WATCHER.get(), true);
@@ -158,7 +158,7 @@ public final class NightmareModeManager {
         spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
     }
 
-    /** A two-minute storm window also raises the natural encounter budget. */
+    
     private static void bloodMoon(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         level.setWeatherParameters(0, 2_400, true, true);
@@ -171,7 +171,7 @@ public final class NightmareModeManager {
         spawnThreats(player, 1, true);
     }
 
-    /** A wind-driven ash front briefly dims the sky and draws watchers into the area. */
+    
     private static void ashfall(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         level.setWeatherParameters(0, 1_800, true, true);
@@ -182,7 +182,7 @@ public final class NightmareModeManager {
         spawnThreat(player, OutlandsEntities.NIGHTMARE_WATCHER.get(), true);
     }
 
-    /** A migration pulse draws multiple hunting forms in from nearby loaded terrain. */
+    
     private static void migrationSurge(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 0.22F, 0.7F);
         spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
@@ -190,13 +190,13 @@ public final class NightmareModeManager {
         spawnThreats(player, 1, true);
     }
 
-    /** The False Survivor advances only while the player is not watching it. */
+    
     private static void falseSurvivorEncounter(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.12F, 0.88F);
         spawnThreat(player, OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get(), true);
     }
 
-    /** Briefly cuts ambient audio, then leaves one distant sign behind. */
+    
     private static void silence(ServerPlayer player) {
         if (!OutlandsConfig.HORROR_AUDIO_ENABLED.get()) return;
         player.connection.send(new ClientboundStopSoundPacket(null, SoundSource.AMBIENT));
@@ -204,13 +204,13 @@ public final class NightmareModeManager {
                 player.getZ(), 12, 0.7D, 0.8D, 0.7D, 0.002D);
     }
 
-    /** A small hunting party appears at the edge of already-loaded terrain. */
+    
     private static void unusualActivity(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 0.24F, 0.55F);
         spawnThreats(player, 2, true);
     }
 
-    /** Rare multi-hunter encounter; the marked Stalkers are the NIGHTMARE-only variant. */
+    
     private static void thePursuit(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 0.18F, 0.42F);
         spawnThreat(player, OutlandsEntities.STALKER.get(), true);
@@ -218,7 +218,7 @@ public final class NightmareModeManager {
         spawnThreat(player, OutlandsEntities.HUNTER.get(), true);
     }
 
-    /** A much more dangerous group encounter, exclusive to NIGHTMARE. */
+    
     private static void containmentFailure(ServerPlayer player) {
         play(player, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 0.34F, 0.62F);
         player.serverLevel().sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D,
@@ -228,11 +228,19 @@ public final class NightmareModeManager {
 
     private static void spawnThreats(ServerPlayer player, int count, boolean empowered) {
         List<net.minecraft.world.entity.EntityType<? extends Mob>> threats = threatTypes();
-        // Keep group encounters dangerous without allowing a single event to dump
-        // a large pack on the player at once.
         int boundedCount = Math.min(2, Math.max(0, count));
-        for (int i = 0; i < boundedCount; i++) {
-            spawnThreat(player, threats.get(player.getRandom().nextInt(threats.size())), empowered);
+        int offset = player.getRandom().nextInt(threats.size());
+        for (int spawned = 0; spawned < boundedCount; spawned++) {
+            boolean success = false;
+            for (int index = 0; index < threats.size(); index++) {
+                var type = threats.get((offset + index) % threats.size());
+                if (spawnThreat(player, type, empowered)) {
+                    success = true;
+                    offset = (offset + index + 1) % threats.size();
+                    break;
+                }
+            }
+            if (!success) return;
         }
     }
 
@@ -240,34 +248,69 @@ public final class NightmareModeManager {
                                        net.minecraft.world.entity.EntityType<? extends Mob> type,
                                        boolean empowered) {
         ServerLevel level = player.serverLevel();
-        double spawnDx = player.getX() - level.getSharedSpawnPos().getX();
-        double spawnDz = player.getZ() - level.getSharedSpawnPos().getZ();
-        double distanceFromSpawn = Math.hypot(spawnDx, spawnDz);
-        if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)) return false;
-
-        double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
-        // Spawn outside immediate combat range so the encounter approaches
-        // instead of materializing almost on top of the player.
-        double distance = 40.0D + player.getRandom().nextDouble() * 16.0D;
-        int x = net.minecraft.util.Mth.floor(player.getX() + Math.cos(angle) * distance);
-        int z = net.minecraft.util.Mth.floor(player.getZ() + Math.sin(angle) * distance);
-        BlockPos column = new BlockPos(x, net.minecraft.util.Mth.floor(player.getY()), z);
-        if (!level.hasChunkAt(column)) return false;
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos spawn = new BlockPos(x, y, z);
-        if (!level.hasChunkAt(spawn)) return false;
-        BlockPos floor = spawn.below();
-        if (!level.getFluidState(spawn).isEmpty()
-                || !level.getBlockState(floor).isSolidRender(level, floor)) return false;
+        if (!NightmareMode.isEnabled(level)) return false;
+        double dx = player.getX() - level.getSharedSpawnPos().getX();
+        double dz = player.getZ() - level.getSharedSpawnPos().getZ();
+        double distanceFromSpawn = Math.hypot(dx, dz);
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)
+                || !EncounterReliabilityPolicy.canSpawnCreatureAtDistance(id, true, distanceFromSpawn)) return false;
 
         int activePack = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(128.0D),
                 candidate -> candidate.isAlive()
                         && candidate.getTags().contains("theoutlands_nightmare_spawn")).size();
         if (activePack >= 10) return false;
 
+        boolean underground = player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                player.blockPosition().getX(), player.blockPosition().getZ()) - 5.0D;
+        for (int attempt = 0; attempt < 48; attempt++) {
+            double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
+            double radius = 32.0D + player.getRandom().nextDouble() * 24.0D;
+            int x = net.minecraft.util.Mth.floor(player.getX() + Math.cos(angle) * radius);
+            int z = net.minecraft.util.Mth.floor(player.getZ() + Math.sin(angle) * radius);
+            BlockPos column = new BlockPos(x, net.minecraft.util.Mth.floor(player.getY()), z);
+            if (!level.hasChunkAt(column)) continue;
+            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (!underground) {
+                if (Math.abs(surfaceY - player.getY()) > 16.0D) continue;
+                if (spawnThreatAt(player, type, empowered, new BlockPos(x, surfaceY, z))) return true;
+                continue;
+            }
+            int centerY = net.minecraft.util.Mth.floor(player.getY());
+            for (int step = 0; step <= 24; step++) {
+                int offsetY = step == 0 ? 0 : (step % 2 == 0 ? step / 2 : -(step + 1) / 2);
+                int y = centerY + offsetY;
+                if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 3) continue;
+                if (spawnThreatAt(player, type, empowered, new BlockPos(x, y, z))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean spawnThreatAt(ServerPlayer player,
+                                         net.minecraft.world.entity.EntityType<? extends Mob> type,
+                                         boolean empowered, BlockPos spawn) {
+        ServerLevel level = player.serverLevel();
+        if (!level.hasChunkAt(spawn) || !level.getWorldBorder().isWithinBounds(spawn)) return false;
+        BlockPos floor = spawn.below();
+        BlockPos head = spawn.above();
+        if (!level.getFluidState(spawn).isEmpty() || !level.getFluidState(head).isEmpty()
+                || !level.getBlockState(floor).isSolidRender(level, floor)
+                || !level.getBlockState(spawn).getCollisionShape(level, spawn).isEmpty()
+                || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        double candidateDistance = Math.hypot(spawn.getX() - level.getSharedSpawnPos().getX(),
+                spawn.getZ() - level.getSharedSpawnPos().getZ());
+        String creatureId = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!EncounterReliabilityPolicy.canSpawnCreatureAtDistance(creatureId, true, candidateDistance)) return false;
+        if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
+                && !level.getBiome(spawn).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
+        if (type == OutlandsEntities.STILLBORN_STATUE.get() && spawn.getY() > 64) return false;
+        if (type == OutlandsEntities.DREDGE.get() && spawn.getY() > 80) return false;
+
         Mob mob = type.create(level);
         if (mob == null) return false;
-        mob.moveTo(x + 0.5D, y, z + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
+        mob.moveTo(spawn.getX() + 0.5D, spawn.getY(),
+                spawn.getZ() + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawn), MobSpawnType.EVENT, null);
         if (!level.noCollision(mob, mob.getBoundingBox())) {
             mob.discard();
@@ -285,7 +328,7 @@ public final class NightmareModeManager {
         return true;
     }
 
-    /** NIGHTMARE event-spawned creatures are faster and tougher, not merely more numerous. */
+    
     private static void empower(Mob mob) {
         boolean heavy = mob.getType() == OutlandsEntities.STALKER.get()
                 || mob.getType() == OutlandsEntities.NIGHTMARE_WARDENED.get();
@@ -309,7 +352,7 @@ public final class NightmareModeManager {
                 player.getRandom().nextLong()));
     }
 
-    /** Packs coordinate over a wider radius and retain a finite last-known-position pursuit. */
+    
     private static void coordinateNightmarePack(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (Mob ally : level.getEntitiesOfClass(Mob.class,
@@ -370,7 +413,7 @@ public final class NightmareModeManager {
         }
     }
 
-    /** Loaded mobs migrate toward the player at night without teleporting or loading chunks. */
+    
     private static void migrateNearbyThreats(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         long clock = Math.floorMod(level.getDayTime(), 24_000L);
@@ -407,7 +450,7 @@ public final class NightmareModeManager {
                 || type == OutlandsEntities.NIGHTMARE_UNBOUND.get();
     }
 
-    /** A discovered site becomes progressively more active while it is explored. */
+    
     private static void tickActiveStructure(ServerPlayer player) {
         if (!OutlandsConfig.OUTLANDS_STRUCTURES_ENABLED.get()) return;
         ServerLevel level = player.serverLevel();
@@ -461,9 +504,6 @@ public final class NightmareModeManager {
         int previous = BLOOD_MOON_STAGE.getOrDefault(level, 0);
         int stage = NightmareEventPolicy.nextBloodMoonStage(previous, elapsed);
         if (stage == previous) return;
-
-        // Do not consume an escalation stage while nobody can receive its encounter.
-        // If the world becomes active later, missed stages catch up one at a time.
         ServerPlayer player = level.players().stream().filter(NightmareModeManager::eligible).findFirst().orElse(null);
         if (player == null) return;
         boolean spawned;

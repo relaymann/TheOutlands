@@ -12,6 +12,9 @@ public final class EncounterReliabilityPolicy {
     public static double creatureMinimumDistance(String creatureId, boolean nightmare) {
         double minimum = switch (creatureId) {
             case "stalker", "lurker", "dredge" -> 250.0D;
+            case "stillborn_statue", "agitated_one", "ceiling_dweller" -> 900.0D;
+            case "colossus" -> 3_000.0D;
+            case "null", "null_apostle" -> 2_000.0D;
             case "nightmare_hound" -> 500.0D;
             case "nightmare_false_survivor", "cave_jar" -> 750.0D;
             case "nightmare_watcher", "nightmare_unbound", "nightmare_wardened" -> switch (creatureId) {
@@ -26,6 +29,11 @@ public final class EncounterReliabilityPolicy {
         return nightmare
                 ? com.relaymann.theoutlands.NightmareBalancePolicy.nightmareMinimumSpawnDistance(minimum)
                 : minimum;
+    }
+
+    public static boolean canSpawnCreatureAtDistance(String creatureId, boolean nightmare, double distance) {
+        return Double.isFinite(distance)
+                && distance >= creatureMinimumDistance(creatureId, nightmare);
     }
 
     public static int initialDelayTicks(boolean nightmare) {
@@ -47,10 +55,9 @@ public final class EncounterReliabilityPolicy {
     }
 
     public static boolean shouldAttempt(boolean alive, boolean eligibleMode, boolean inOverworld,
-                                        boolean ecosystemEnabled, boolean sleeping, boolean passenger,
-                                        boolean inFluid, double distanceFromSpawn, double minimumDistance) {
-        return alive && eligibleMode && inOverworld && ecosystemEnabled && !sleeping
-                && !passenger && !inFluid && Double.isFinite(distanceFromSpawn)
-                && distanceFromSpawn >= minimumDistance;
+                                        boolean sleeping, boolean passenger, boolean inFluid,
+                                        double distanceFromSpawn, double minimumDistance) {
+        return alive && eligibleMode && inOverworld && !sleeping && !passenger && !inFluid
+                && Double.isFinite(distanceFromSpawn) && distanceFromSpawn >= minimumDistance;
     }
 }
