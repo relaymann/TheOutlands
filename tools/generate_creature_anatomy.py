@@ -836,12 +836,16 @@ def main():
                     uv[0]=round(max(0.0,min(float(uv[0]),texture_width-uv_width)),4)
                     uv[1]=round(max(0.0,min(float(uv[1]),texture_height-uv_height)),4)
         names={b["name"] for b in rig["bones"]}
-        rig["bones"].extend(b for b in additions if b["name"] not in names)
+        rig_bones=set(names)
+        for bone in additions:
+            if bone["name"] not in names:
+                rig["bones"].append(bone)
+                names.add(bone["name"])
         reflect_rig(rig)
         dest=OUT/"geo/entity"/src.name; dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
         additions_by_entity[e]=additions
-        rig_bones_by_entity[e]=names
+        rig_bones_by_entity[e]=rig_bones
     src=SRC/"animations/entity/outlands_monster.animation.json"
     anim=json.loads(src.read_text(encoding="utf-8"))["animations"]
     for e in IDS:
