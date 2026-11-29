@@ -33,6 +33,11 @@ def main():
         raise SystemExit("Entity renderer registry does not match the creature roster")
     if registered_ids(sound_source, "CREATURE_AUDIO_IDS") != IDS:
         raise SystemExit("Creature audio registry does not match the creature roster")
+    if "DATA_ALERTING" not in entity_source or "ALERT_VARIANTS" not in entity_source or "defineSynchedData" not in entity_source:
+        raise SystemExit("Synchronized creature alert animation support is incomplete")
+    anatomy_generator = (ROOT / "tools/generate_creature_anatomy.py").read_text(encoding="utf-8")
+    if "alert_name" not in anatomy_generator or 'anim[alert_name]["loop"]=True' not in anatomy_generator:
+        raise SystemExit("Creature alert animation generation is incomplete")
     animations = json.loads((ASSETS / "animations/entity/outlands_monster.animation.json").read_text(encoding="utf-8"))["animations"]
     sounds = json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8"))
     for entity in IDS:

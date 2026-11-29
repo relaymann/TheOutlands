@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import ast
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ def main():
     for layer in LAYERS:
         assert f'registerCreatureLayer("{layer}")' in registry, f"Missing sound registration layer: {layer}"
         assert 'creature_layer(creature, "' + layer + '"' in generator, f"Missing audio generator layer: {layer}"
+    mapped_files = set()
     for name in IDS:
         assert f'"{name}"' in registry, f"Missing registry entry: {name}"
         for layer in LAYERS:
@@ -38,12 +40,24 @@ def main():
             assert event in definitions, f"Missing sound definition: {event}"
             sound = definitions[event]["sounds"][0]["name"]
             path = ASSETS / "sounds" / (sound.split(":", 1)[-1] + ".ogg")
+            assert path not in mapped_files, f"Multiple creature layers share one audio file: {path.name}"
+            mapped_files.add(path)
             assert path.is_file() and path.stat().st_size > 128, f"Missing generated audio: {event}"
             with path.open("rb") as stream:
                 assert stream.read(4) == b"OggS", f"Invalid OGG stream: {event}"
+            metadata = json.loads(subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,channels", "-show_entries", "format=duration", "-of", "json", str(path)],
+                check=True, capture_output=True, text=True
+            ).stdout)
+            stream = metadata["streams"][0]
+            assert int(stream["sample_rate"]) == 32000, f"Unexpected sample rate: {event}"
+            assert int(stream["channels"]) == 1, f"Creature audio must remain spatial mono: {event}"
+            duration = float(metadata["format"]["duration"])
+            assert 0.1 <= duration <= 5.0, f"Invalid audio duration: {event}"
     for method in ("creatureAmbient", "creatureMove", "creatureAttack", "creatureHurt", "creatureDeath", "creatureSecondary"):
         assert f"OutlandsSounds.{method}(creatureId())" in entity, f"Missing runtime audio hook: {method}"
-    print("Creature audio audit passed: 24 identities, 144 OGG layers, six registered and connected sound roles.")
+    assert len(mapped_files) == len(IDS) * len(LAYERS), "Incomplete creature audio coverage"
+    print("Creature audio audit passed: 24 identities, 144 unique 32 kHz mono OGG layers, six registered and connected sound roles.")
 
 
 if __name__ == "__main__":

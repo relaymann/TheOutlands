@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import wave
 
-RATE = 22050
+RATE = 32000
 OUT = os.path.join("src", "main", "resources", "assets", "theoutlands", "sounds")
 RNG = random.Random(20261120)
 
@@ -21,6 +21,11 @@ def make(name, duration, sample_fn):
     fd, wav_path = tempfile.mkstemp(suffix=".wav")
     os.close(fd)
     ogg_path = os.path.join(OUT, name + ".ogg")
+    signature = sum(ord(char) for char in name)
+    pulse_rate = 0.57 + (signature % 11) * 0.043
+    pulse_phase = (signature % 17) * 0.19
+    undertone_base = 30.0 + (signature % 13) * 1.65
+    throat_base = 62.0 + (signature % 17) * 2.1
     try:
         with wave.open(wav_path, "wb") as wav:
             wav.setnchannels(1)
@@ -32,19 +37,19 @@ def make(name, duration, sample_fn):
                 value = sample_fn(t, duration, i, count)
 
                 if not name.startswith("structure_"):
-                    pulse = 0.42 + 0.58 * (0.5 + 0.5 * math.sin(2 * math.pi * 0.73 * t + 0.4))
+                    pulse = 0.46 + 0.54 * (0.5 + 0.5 * math.sin(2 * math.pi * pulse_rate * t + pulse_phase))
                     envelope = min(1.0, t / 0.07) * min(1.0, max(0.0, (duration - t) / 0.24))
-                    warped = 38.0 + 3.2 * math.sin(2 * math.pi * 0.31 * t)
-                    undertone = math.sin(2 * math.pi * warped * t + 0.22 * math.sin(2 * math.pi * 1.1 * t))
-                    throat = math.sin(2 * math.pi * 76.0 * t + 0.35 * math.sin(2 * math.pi * 0.57 * t))
-                    value += envelope * pulse * (0.052 * undertone + 0.018 * throat)
+                    warped = undertone_base + 2.1 * math.sin(2 * math.pi * (0.27 + (signature % 5) * 0.035) * t)
+                    undertone = math.sin(2 * math.pi * warped * t + 0.18 * math.sin(2 * math.pi * (0.8 + (signature % 7) * 0.07) * t))
+                    throat = math.sin(2 * math.pi * throat_base * t + 0.28 * math.sin(2 * math.pi * (0.43 + (signature % 9) * 0.05) * t))
+                    value += envelope * pulse * (0.047 * undertone + 0.014 * throat)
                 value = clamp(value)
                 frames.extend(struct.pack("<h", int(value * 26000)))
             wav.writeframes(frames)
         subprocess.run([
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
             "-i", wav_path, "-ac", "1", "-ar", str(RATE),
-            "-c:a", "libvorbis", "-q:a", "2", ogg_path
+            "-c:a", "libvorbis", "-q:a", "4", ogg_path
         ], check=True)
     finally:
         if os.path.exists(wav_path):
@@ -427,8 +432,10 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant
         high = noise(t, max(500, base*7), min(8500, base*17), high_state)
         wobble = math.sin(2*math.pi*(.23+pulse_rate*.14)*t)
         breath = .36 + .64*max(0.0, math.sin(2*math.pi*pulse_rate*t+.38))**2
-        phase = 2*math.pi*(base*t + base*.09*t*t/d)
+        signature = sum((index + 1) * ord(char) for index, char in enumerate(entity)) % 360
+        phase = 2*math.pi*(base*t + base*.09*t*t/d) + signature*math.pi/180
         sub = math.sin(phase + .32*wobble) + .32*math.sin(phase*1.49+.7)
+        resonance = math.sin(phase*3.23 + .17*math.sin(2*math.pi*(pulse_rate*.19)*t))
         formant_phase = 2*math.pi*(formant*t + formant*.035*t*t/d)
         formant_wave = math.sin(formant_phase+.12*wobble) + .28*math.sin(formant_phase*1.51+.3)
         metal_wave = math.sin(2*math.pi*formant*2.07*t+.22*wobble)
@@ -437,7 +444,8 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant
             pulse = .3 + .7*max(0.0, math.sin(2*math.pi*pulse_rate*.42*t+.2))**2
             echo = math.sin(2*math.pi*(base*.5)*t + .8*math.sin(2*math.pi*.17*t))
             value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo
-                    + .105*formant_wave + metallic*.075*metal_wave + .085*air_layer + .05*breath*mid)
+                    + .105*formant_wave + metallic*.075*metal_wave + .085*air_layer + .05*breath*mid
+                    + .025*resonance)
         elif layer == "move":
             impacts = 0.0
             intervals = (0.025,.18,.34) if pulse_rate > 1.0 else (.035,.22)
@@ -449,7 +457,8 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant
                                       + .33*noise(local,35,base*9,high_state))
             thump = math.sin(2*math.pi*(base*.72)*t)*math.exp(-t*4.5)
             value = (impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump
-                     + metallic*.12*metal_wave*math.exp(-t*13) + airy*.08*high*math.exp(-t*8))
+                     + metallic*.12*metal_wave*math.exp(-t*13) + airy*.08*high*math.exp(-t*8)
+                     + .035*resonance*math.exp(-t*5.5))
         elif layer == "attack":
             sweep = math.sin(2*math.pi*(base*(1.0+1.7*progress)*t + base*.85*t*t/d))
             snarl = math.sin(2*math.pi*(base*2.3)*t + .55*math.sin(2*math.pi*7*t))
@@ -458,13 +467,14 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant
                 onset = .32*math.sin(2*math.pi*(base*4.8-base*18*t)*t)*math.exp(-t*27)
             value = onset + fade(t,d,.012,.28)*(.25*sweep + .15*snarl + roughness*.3*low
                        + roughness*.22*mid + roughness*.15*high + .13*formant_wave
-                       + metallic*.12*metal_wave + airy*.08*air_layer)
+                       + metallic*.12*metal_wave + airy*.08*air_layer + .055*resonance)
         elif layer == "hurt":
             fall = math.sin(2*math.pi*(base*1.8- base*.8*progress)*t)
             burst = math.exp(-t*12)
             value = fade(t,d,.002,.23)*(.34*low*burst + .23*mid*math.exp(-t*19)
                     + .15*high*math.exp(-t*28) + .2*fall*burst
-                    + .09*formant_wave*burst + metallic*.06*metal_wave*math.exp(-t*17))
+                    + .09*formant_wave*burst + metallic*.06*metal_wave*math.exp(-t*17)
+                    + .04*resonance*math.exp(-t*7))
         elif layer == "secondary":
             rattle = 0.0
             interval = .12 if pulse_rate > 1.0 else .19
@@ -476,14 +486,16 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant
             scrape = math.sin(2*math.pi*(base*.38)*t + 1.2*math.sin(2*math.pi*3.7*t))
             value = fade(t,d,.001,.3)*(rattle + roughness*.2*mid*math.exp(-t*4.5)
                     + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3)
-                    + metallic*.16*metal_wave*math.exp(-t*6) + airy*.08*air_layer*math.exp(-t*4))
+                    + metallic*.16*metal_wave*math.exp(-t*6) + airy*.08*air_layer*math.exp(-t*4)
+                    + .055*resonance*math.exp(-t*4.2))
         else:
             fall = math.sin(2*math.pi*(base*t - base*.34*t*t/d))
             beating = math.sin(2*math.pi*(pulse_rate*.62)*t+.5)
             tail_echo = math.sin(2*math.pi*(base*.73)*(t-.12)) if t > .12 else 0.0
             value = fade(t,d,.04,.72)*(.22*fall + .2*low + .08*mid
                     + .08*beating*low + .12*tail_echo*math.exp(-t*1.4)
-                    + .12*formant_wave + metallic*.08*metal_wave + airy*.08*air_layer)
+                    + .12*formant_wave + metallic*.08*metal_wave + airy*.08*air_layer
+                    + .035*resonance*math.exp(-t*1.7))
         return clamp(value)
     make("creature_"+layer+"_"+entity, duration, sample)
 
