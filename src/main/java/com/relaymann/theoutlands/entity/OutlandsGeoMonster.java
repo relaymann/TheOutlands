@@ -20,7 +20,6 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Shared GeckoLib animation host. Gameplay AI remains server-authoritative in each concrete creature. */
 public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.outlands.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.outlands.walk");
@@ -69,6 +68,21 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
 
     private String creatureId() {
         return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return OutlandsSounds.creatureAmbient(creatureId());
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return OutlandsSounds.creatureHurt(creatureId());
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return OutlandsSounds.creatureDeath(creatureId());
     }
 
     private RawAnimation movementAnimation(boolean moving) {
@@ -134,9 +148,30 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
         controllers.add(combat);
     }
 
-    /** Starts an authored, creature-specific action on the synchronized GeckoLib controller. */
     public final void playHorrorAnimation(String animation) {
         triggerAnim("combat", animation);
+        SoundEvent secondary = switch (animation) {
+            case "reveal" -> creatureId().equals("mimic") ? OutlandsSounds.MIMIC_REVEAL.get() : null;
+            case "emerge" -> creatureId().equals("burrower") ? OutlandsSounds.BURROWER_RISE.get() : null;
+            case "drop" -> creatureId().equals("ceiling_dweller") ? OutlandsSounds.CEILING_DROP.get() : null;
+            case "ground_slam" -> creatureId().equals("colossus") ? OutlandsSounds.COLOSSUS_STOMP.get() : null;
+            case "lunge" -> switch (creatureId()) {
+                case "stalker" -> OutlandsSounds.STALKER_LUNGE.get();
+                case "dredge" -> OutlandsSounds.DREDGE_LUNGE.get();
+                case "hunter", "nightmare_hound" -> OutlandsSounds.HUNTER_POUNCE.get();
+                default -> null;
+            };
+            case "pounce" -> creatureId().equals("hunter") || creatureId().equals("nightmare_hound")
+                    ? OutlandsSounds.HUNTER_POUNCE.get() : null;
+            case "scream" -> creatureId().equals("howler") ? OutlandsSounds.HOWLER_CALL.get()
+                    : creatureId().startsWith("nightmare_") ? OutlandsSounds.NIGHTMARE_SCREECH.get() : null;
+            case "stalk" -> creatureId().equals("stalker") ? OutlandsSounds.STALKER_BREATH.get() : null;
+            default -> null;
+        };
+        if (secondary != null && !level().isClientSide) {
+            float volume = creatureId().equals("colossus") ? 1.1F : 0.82F;
+            playSound(secondary, volume, 0.9F + getRandom().nextFloat() * 0.2F);
+        }
     }
 
     @Override
@@ -145,15 +180,18 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
         super.die(source);
     }
 
-    /** Starts creature-specific attack keyframes only after a real melee hit succeeds. */
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
-        if (hit && !level().isClientSide) playHorrorAnimation(attackAnimationId());
+        if (hit && !level().isClientSide) {
+            playHorrorAnimation(attackAnimationId());
+            float volume = creatureId().equals("colossus") || creatureId().equals("almighty") ? 1.05F : 0.78F;
+            playSound(OutlandsSounds.creatureAttack(creatureId()), volume,
+                    0.88F + getRandom().nextFloat() * 0.22F);
+        }
         return hit;
     }
 
-    /** Adds quiet, irregular movement tells without duplicating creatures that already own footsteps. */
     @Override
     public void tick() {
         super.tick();
@@ -163,29 +201,32 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
                 || getDeltaMovement().horizontalDistanceSqr() < 0.0009D) return;
 
         SoundEvent step = switch (creatureId()) {
-            case "death" -> OutlandsSounds.DEATH_PRESENCE.get();
-            case "almighty" -> OutlandsSounds.COLOSSUS_STEP.get();
-            case "cave_jar" -> OutlandsSounds.CAVEJAR_STALK.get();
             case "stalker" -> OutlandsSounds.STALKER_JOINT.get();
-            case "observer" -> OutlandsSounds.OBSERVER_CLICK.get();
             case "hunter" -> OutlandsSounds.HUNTER_STALK.get();
-            case "mimic" -> OutlandsSounds.MIMIC_REVEAL.get();
+            case "cave_jar" -> OutlandsSounds.CAVEJAR_STALK.get();
             case "stillborn_statue" -> OutlandsSounds.STILLBORN_STONE.get();
-            case "agitated_one" -> OutlandsSounds.AGITATED_WARNING.get();
             case "lurker" -> OutlandsSounds.LURKER_BREATH.get();
             case "howler" -> OutlandsSounds.HOWLER_BREATH.get();
             case "dredge" -> OutlandsSounds.DREDGE_CRAWL.get();
-            case "nightmare_watcher" -> OutlandsSounds.NIGHTMARE_WATCHER.get();
-            case "nightmare_hound" -> OutlandsSounds.NIGHTMARE_HOUND.get();
-            case "nightmare_wardened" -> OutlandsSounds.NIGHTMARE_WARDENED.get();
-            case "nightmare_false_survivor" -> OutlandsSounds.NIGHTMARE_FALSE_SURVIVOR.get();
-            case "nightmare_unbound" -> OutlandsSounds.NIGHTMARE_UNBOUND.get();
+            case "pilgrim" -> OutlandsSounds.PILGRIM_STEP.get();
+            case "ceiling_dweller" -> OutlandsSounds.CEILING_CRAWL.get();
+            case "colossus", "almighty", "nightmare_wardened" -> OutlandsSounds.COLOSSUS_STEP.get();
             default -> null;
         };
-        if (step == null) return;
-        float volume = creatureId().equals("almighty") ? 0.42F : 0.13F;
-        playSound(step, volume, 0.82F + getRandom().nextFloat() * 0.24F);
-        movementSoundCooldown = 24 + getRandom().nextInt(24);
+        float volume = switch (creatureId()) {
+            case "colossus", "almighty", "nightmare_wardened" -> 0.42F;
+            case "burrower", "ceiling_dweller", "nightmare_hound", "dredge" -> 0.3F;
+            default -> 0.22F;
+        };
+        playSound(OutlandsSounds.creatureMove(creatureId()), volume,
+                0.84F + getRandom().nextFloat() * 0.28F);
+        if (step != null) playSound(step, volume * 0.48F,
+                0.9F + getRandom().nextFloat() * 0.2F);
+        if (getRandom().nextFloat() < 0.38F) {
+            playSound(OutlandsSounds.creatureSecondary(creatureId()), volume * 0.62F,
+                    0.86F + getRandom().nextFloat() * 0.3F);
+        }
+        movementSoundCooldown = 22 + getRandom().nextInt(22);
     }
 
     @Override
