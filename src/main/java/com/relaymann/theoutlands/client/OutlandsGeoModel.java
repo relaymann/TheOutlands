@@ -60,7 +60,8 @@ public final class OutlandsGeoModel<T extends OutlandsGeoMonster> extends GeoMod
             if (rightPupil != null) { rightPupil.setRotY(rightPupil.getRotY() + pupilYaw * 0.96F); rightPupil.setRotX(rightPupil.getRotX() + pupilPitch * 0.94F); }
         }
 
-        animateSecondaryAnatomy(entity, animationState, id);
+        String creatureId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
+        animateSecondaryAnatomy(entity, animationState, creatureId);
 
         GeoBone jaw = getAnimationProcessor().getBone("jaw");
         if (jaw != null && (entity.getType() == com.relaymann.theoutlands.entity.OutlandsEntities.STALKER.get()
@@ -75,6 +76,9 @@ public final class OutlandsGeoModel<T extends OutlandsGeoMonster> extends GeoMod
         float phase = time * (moving ? 0.28F : 0.105F) + (id.hashCode() & 255) * 0.013F;
         float breath = Mth.sin(phase) * (moving ? 0.012F : 0.026F);
         float sway = Mth.sin(phase * 0.73F + 1.1F) * (moving ? 0.035F : 0.018F);
+        addBoneRotation("body", breath * 0.22F, 0.0F, sway * 0.18F);
+        addBoneRotation("head", -breath * 0.3F, sway * 0.3F, 0.0F);
+        addBoneRotation("jaw", Mth.sin(phase * 1.7F) * 0.004F, 0.0F, 0.0F);
         addBoneRotation("spine", breath, 0.0F, sway);
         addBoneRotation("neck", -breath * 0.7F, sway * 0.35F, 0.0F);
         addBoneRotation("shoulder_left", sway * 0.6F, 0.0F, breath);
