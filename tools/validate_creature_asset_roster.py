@@ -60,7 +60,7 @@ sound_source = read(JAVA / "sound/OutlandsSounds.java")
 animations = json.loads((ASSETS / "animations/entity/outlands_monster.animation.json").read_text(encoding="utf-8"))["animations"]
 
 def list_block(source, name):
-    match = re.search(name + r"\\s*=\\s*List\\.of\\((.*?)\\);", source, re.S)
+    match = re.search(name + r"\s*=\s*List\.of\((.*?)\);", source, re.S)
     if not match:
         raise SystemExit("Missing entity list: " + name)
     return set(re.findall(r'"([a-z0-9_]+)"', match.group(1)))
