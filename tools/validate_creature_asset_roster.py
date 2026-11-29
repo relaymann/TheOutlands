@@ -14,7 +14,7 @@ ACTIONS = ("idle", "walk", "sprint", "attack", "death")
 
 
 def registered_ids(source, name):
-    match = re.search(name + r"\\s*=\\s*List\\.of\\((.*?)\\);", source, re.S)
+    match = re.search(name + r"\s*=\s*List\.of\((.*?)\);", source, re.S)
     if not match:
         raise SystemExit("Missing creature registry: " + name)
     return re.findall(r'"([^"]+)"', match.group(1))
@@ -45,7 +45,7 @@ def main():
         if not texture.is_file():
             raise SystemExit("Missing source texture: " + entity)
         image = texture.read_bytes()
-        if len(image) < 24 or image[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if len(image) < 24 or image[:8] != b"\x89PNG\r\n\x1a\n":
             raise SystemExit("Invalid source texture: " + entity)
         dimensions = struct.unpack(">II", image[16:24])
         expected = (rig["description"]["texture_width"], rig["description"]["texture_height"])
