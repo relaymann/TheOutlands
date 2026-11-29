@@ -60,6 +60,10 @@ public final class OutlandsStructureFeature {
                 case "observation_tower" -> observationTower(level,coreX,surfaceY,coreZ,random);
                 case "subterranean_complex" -> subterraneanComplex(level,coreX,surfaceY,coreZ,random);
                 case "nightmare_signal_hollow" -> nightmareSignalHollow(level,coreX,surfaceY,coreZ,random);
+                case "first_expedition_station" -> firstExpeditionStation(level,coreX,surfaceY,coreZ,random);
+                case "pre_village_ruin" -> preVillageRuin(level,coreX,surfaceY,coreZ,random);
+                case "impossible_cartography_site" -> impossibleCartographySite(level,coreX,surfaceY,coreZ,random);
+                case "strata_archive" -> strataArchive(level,coreX,surfaceY,coreZ,random);
                 default -> { return; }
             }
             expand(id,level,x,surfaceY,z);
@@ -812,6 +816,69 @@ public final class OutlandsStructureFeature {
 
 
     /** A rare NIGHTMARE-only hollow with a sealed central chamber and no explanatory loot. */
+    private static void firstExpeditionStation(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-4;
+        room(l,ox+6,floor,oz+8,18,14,5,Blocks.COBBLESTONE.defaultBlockState(),Blocks.COARSE_DIRT.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());
+        room(l,ox+29,floor,oz+11,10,10,4,Blocks.CRACKED_STONE_BRICKS.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.STONE_BRICKS.defaultBlockState());
+        for(int[] q:new int[][]{{9,11},{20,11},{9,19},{20,19}}) {
+            p(l,ox+q[0],floor+1,oz+q[1],Blocks.COPPER_BLOCK.defaultBlockState());
+            p(l,ox+q[0],floor+2,oz+q[1],Blocks.REDSTONE_LAMP.defaultBlockState());
+        }
+        for(int h=1;h<=9;h++) p(l,ox+24,floor+h,oz+23,Blocks.IRON_BARS.defaultBlockState());
+        p(l,ox+24,floor+10,oz+23,Blocks.LIGHTNING_ROD.defaultBlockState());
+        p(l,ox+13,floor+1,oz+14,Blocks.LECTERN.defaultBlockState());
+        p(l,ox+17,floor+1,oz+17,Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+        p(l,ox+31,floor+1,oz+14,Blocks.CAULDRON.defaultBlockState());
+        p(l,ox+34,floor+1,oz+17,Blocks.COBWEB.defaultBlockState());
+        chest(l,ox+21,floor+1,oz+19,"theoutlands:structures/first_expedition_station",r);
+    }
+
+    private static void preVillageRuin(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-34;
+        room(l,ox+7,floor,oz+7,34,34,7,Blocks.TUFF_BRICKS.defaultBlockState(),Blocks.POLISHED_TUFF.defaultBlockState(),Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        room(l,ox+16,floor,oz+16,16,16,9,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),Blocks.CALCITE.defaultBlockState(),Blocks.TUFF_BRICKS.defaultBlockState());
+        for(int[] q:new int[][]{{11,11},{36,11},{11,36},{36,36},{23,8},{23,39},{8,23},{39,23}})
+            obelisk(l,ox+q[0],floor+1,oz+q[1],6,Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
+        for(int a=17;a<=29;a++) {
+            p(l,ox+a,floor+1,oz+23,Blocks.POLISHED_TUFF.defaultBlockState());
+            if(a%3==0) p(l,ox+a,floor+2,oz+23,Blocks.CHAIN.defaultBlockState());
+        }
+        p(l,ox+23,floor+1,oz+23,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        chest(l,ox+12,floor+1,oz+29,"theoutlands:structures/pre_village_ruin",r);
+    }
+
+    private static void impossibleCartographySite(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-18;
+        room(l,ox+9,floor,oz+9,30,30,6,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState(),Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+        room(l,ox+17,floor+1,oz+17,14,14,4,Blocks.CUT_COPPER.defaultBlockState(),Blocks.CALCITE.defaultBlockState(),Blocks.CUT_COPPER.defaultBlockState());
+        for(int[] q:new int[][]{{13,13},{34,13},{13,34},{34,34}}) {
+            p(l,ox+q[0],floor+1,oz+q[1],Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+            p(l,ox+q[0],floor+2,oz+q[1],Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+        }
+        for(int a=14;a<=34;a+=4) {
+            p(l,ox+a,floor+1,oz+23,Blocks.COPPER_BLOCK.defaultBlockState());
+            p(l,ox+23,floor+1,oz+a,Blocks.COPPER_BLOCK.defaultBlockState());
+        }
+        p(l,ox+23,floor+1,oz+23,Blocks.LODESTONE.defaultBlockState());
+        p(l,ox+23,floor+2,oz+23,Blocks.AMETHYST_BLOCK.defaultBlockState());
+        chest(l,ox+31,floor+1,oz+23,"theoutlands:structures/impossible_cartography_site",r);
+    }
+
+    private static void strataArchive(WorldGenLevel l,int x,int surface,int z,RandomSource r) {
+        int ox=x-19, oz=z-19, floor=surface-38;
+        room(l,ox+4,floor,oz+9,40,30,8,Blocks.DEEPSLATE_TILES.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState(),Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+        room(l,ox+15,floor+1,oz+15,18,18,6,Blocks.TUFF_BRICKS.defaultBlockState(),Blocks.CHISELED_TUFF_BRICKS.defaultBlockState(),Blocks.POLISHED_TUFF.defaultBlockState());
+        for(int a=7;a<=40;a+=5) {
+            p(l,ox+a,floor+1,oz+11,Blocks.BOOKSHELF.defaultBlockState());
+            p(l,ox+a,floor+1,oz+36,Blocks.BOOKSHELF.defaultBlockState());
+        }
+        for(int[] q:new int[][]{{9,14},{38,14},{9,34},{38,34}})
+            obelisk(l,ox+q[0],floor+1,oz+q[1],5,Blocks.POLISHED_TUFF.defaultBlockState());
+        for(int a=18;a<=28;a++) p(l,ox+a,floor+1,oz+24,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        p(l,ox+23,floor+2,oz+24,Blocks.LECTERN.defaultBlockState());
+        chest(l,ox+7,floor+1,oz+30,"theoutlands:structures/strata_archive",r);
+    }
+
     private static void nightmareSignalHollow(WorldGenLevel l,int x,int y,int z,RandomSource r) {
         int ox=x-19, oz=z-19, floor=y-8;
         room(l,ox+7,floor,oz+7,34,34,6,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),

@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Expedition Log 01",
+                  "author": "E. Vale",
+                  "pages": [
+                    "{\"text\":\"The camp was already here when we arrived. The canvas is rotten, but the fire pit is older than the trees around it.\"}",
+                    "{\"text\":\"We found a footprint below the lowest layer of stone. It is not a fossil. The edges are sharp, as if the ground closed around it yesterday.\"}",
+                    "{\"text\":\"The locals call the region the Outlands. None of our maps use that name. I found it written in my own field book before I wrote it.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Expedition Log 01\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Playback 03 — Transcript",
+                  "author": "Recorder Unit C",
+                  "pages": [
+                    "{\"text\":\"VOICE ONE: We saw it enter the station through the north door.\"}",
+                    "{\"text\":\"VOICE TWO: There is no north door. The north wall was poured solid before the station was built.\"}",
+                    "{\"text\":\"VOICE ONE: Then why is it standing behind you?\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Playback 03 — Transcript\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"Survey overlay\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"The ink shows a road beneath the bedrock. The same road is absent from every surface survey.\",\"italic\":true}",
+                  "{\"text\":\"A second set of coordinates is written over the first. Both point to this camp.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

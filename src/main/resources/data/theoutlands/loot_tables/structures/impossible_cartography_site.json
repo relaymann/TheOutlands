@@ -1,0 +1,75 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Atlas Fragment — Unnumbered",
+                  "author": "M. Sayer",
+                  "pages": [
+                    "{\"text\":\"The first map shows the station west of the river. The second shows it east of the river. The river is drawn in the same place on both.\"}",
+                    "{\"text\":\"A third map shows the station beneath the point where we are standing. We dug there. We found this room.\"}",
+                    "{\"text\":\"Do not use the compass in the lower chamber. It points toward places that are not on this world.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Atlas Fragment — Unnumbered\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Playback 11 — Transcript",
+                  "author": "Survey Recorder",
+                  "pages": [
+                    "{\"text\":\"OPERATOR: We are beneath the eastern ridge. The surface team can see our marker.\"}",
+                    "{\"text\":\"SURFACE: There is no eastern ridge. You are directly below the old village.\"}",
+                    "{\"text\":\"OPERATOR: There has never been a village here.\"}",
+                    "{\"text\":\"SURFACE: We can see its lights.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Playback 11 — Transcript\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"Unfinished map\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"A coastline is drawn through solid land.\",\"italic\":true}",
+                  "{\"text\":\"A tunnel continues beyond the edge of the paper. The paper is torn, not folded.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

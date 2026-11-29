@@ -10,7 +10,8 @@ class OutlandsStructureSelectionTest {
             "research_facility", "apostle_cathedral", "forsaken_settlement",
             "last_outpost", "forgotten_station", "null_chamber", "hollow_crypt",
             "boundary_monument", "ranger_station", "mining_operation", "ruined_settlement",
-            "observation_tower", "subterranean_complex", "nightmare_signal_hollow");
+            "observation_tower", "subterranean_complex", "nightmare_signal_hollow",
+            "first_expedition_station", "pre_village_ruin", "impossible_cartography_site", "strata_archive");
 
     @Test
     void minimumDistanceAndDisabledFrequencyRejectSites() {
@@ -97,6 +98,33 @@ class OutlandsStructureSelectionTest {
                     StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D, true));
         }
         assertTrue(foundNightmareSite, "Expected the NIGHTMARE-only hollow to be selectable");
+    }
+
+    @Test
+    void archaeologicalSitesAreSelectableOnlyAfterTheirDiscoveryDistances() {
+        Set<String> archaeological = Set.of("first_expedition_station", "pre_village_ruin",
+                "impossible_cartography_site", "strata_archive");
+        boolean[] found = new boolean[4];
+        for (long seed = 0; seed < 200_000; seed++) {
+            String selected = StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D);
+            if (selected != null && archaeological.contains(selected)) {
+                int index = switch (selected) {
+                    case "first_expedition_station" -> 0;
+                    case "pre_village_ruin" -> 1;
+                    case "impossible_cartography_site" -> 2;
+                    default -> 3;
+                };
+                found[index] = true;
+            }
+            String ordinary = StructureLayoutPolicy.chooseLayout(seed, 60_000.0D, true, 1_000.0D, 1.0D, false);
+            assertTrue(ordinary == null || !ordinary.startsWith("nightmare_"));
+            if (found[0] && found[1] && found[2] && found[3]) break;
+        }
+        assertTrue(found[0] && found[1] && found[2] && found[3]);
+        for (long seed = 0; seed < 10_000; seed++) {
+            String early = StructureLayoutPolicy.chooseLayout(seed, 3_000.0D, false, 1_000.0D, 1.0D);
+            assertTrue(early == null || !archaeological.contains(early));
+        }
     }
 
     @Test

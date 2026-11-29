@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Stone Rubbing 6",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"No village marks this road. No road marks this stone. The cuts are too regular to be weather and too old to belong to any mason we know.\"}",
+                    "{\"text\":\"The symbols repeat in the lower chambers. One is a circle with three short strokes around an empty center.\"}",
+                    "{\"text\":\"A later hand has scratched a warning across the oldest inscription: DO NOT OPEN THE GROUND AGAIN.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Stone Rubbing 6\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Field Notes — Third Survey",
+                  "author": "I. Rook",
+                  "pages": [
+                    "{\"text\":\"The ruin lies beneath a layer of stone that predates the nearest stronghold by every measure we can make.\"}",
+                    "{\"text\":\"The burial niches are empty. The dust inside them is undisturbed. Something was removed before the dust settled.\"}",
+                    "{\"text\":\"Our guide recognized the creature carved above the western arch. He said his grandmother used the same name for something that watched her village.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Field Notes — Third Survey\",\"italic\":false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": "{\"text\":\"Broken site chart\",\"italic\":false}",
+                "minecraft:lore": [
+                  "{\"text\":\"The ruin is marked at three different depths on three copies of the same chart.\",\"italic\":true}",
+                  "{\"text\":\"The oldest copy places the entrance beneath a village that does not exist.\",\"italic\":true}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
