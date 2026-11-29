@@ -36,6 +36,11 @@ public final class EncounterReliabilityPolicy {
                 && distance >= creatureMinimumDistance(creatureId, nightmare);
     }
 
+    public static boolean surfaceSpawnHeightAllowed(double surfaceY, double playerY) {
+        return Double.isFinite(surfaceY) && Double.isFinite(playerY)
+                && Math.abs(surfaceY - playerY) <= 24.0D;
+    }
+
     public static int initialDelayTicks(boolean nightmare) {
         return nightmare ? 300 : 600;
     }
