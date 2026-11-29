@@ -237,7 +237,7 @@ public final class NightmareModeManager {
         for (int spawned = 0; spawned < boundedCount; spawned++) {
             boolean success = false;
             for (int index = 0; index < threats.size(); index++) {
-                var type = threats.get((index + offset + index) % threats.size());
+                var type = threats.get((offset + index) % threats.size());
                 if (spawnThreat(player, type, empowered)) {
                     success = true;
                     offset = (offset + index + 1) % threats.size();
