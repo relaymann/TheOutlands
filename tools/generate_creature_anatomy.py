@@ -505,7 +505,7 @@ MOTION = {
     "nightmare_unbound": (29, -8, 30, 58, 26, 40, 96, 1.2)
 }
 
-def enhance_motion(entity, action, clip, additions):
+def enhance_motion(entity, action, clip, additions, rig_bones):
     stride, lean, twist, arm, leg, head, jaw, bob = MOTION[entity]
     duration = float(clip.get("animation_length", 1.0))
     bones = clip.setdefault("bones", {})
@@ -600,13 +600,13 @@ def enhance_motion(entity, action, clip, additions):
     write("right_leg", "rotation", tuple((right_leg[i], 0, 0) for i in range(len(ratios))))
     write("jaw", "rotation", tuple((jaw_track[i], 0, 0) for i in range(len(ratios))))
     write("spine", "rotation", tuple((body_pitch[i]*.58, 0, body_roll[i]*.7) for i in range(len(ratios))))
-    if "tail" in bones:
+    if "tail" in rig_bones:
         tail_amp = stride*.72 if action in ("walk","sprint") else twist*1.5
         tail = tuple((tail_amp*v, 0, tail_amp*.18*((i%2)*2-1)) for i, v in enumerate((-0.15,.4,-.2,.65,-.4,.25,-.15)))
         write("tail", "rotation", tail)
 
     profile_seed = sum(ord(char) for char in entity) % 13
-    for index, name in enumerate(sorted(n for n in bones if n.startswith("extra_leg_"))):
+    for index, name in enumerate(sorted(n for n in rig_bones if n.startswith("extra_leg_"))):
         phase = phase_offset + index * math.pi * .5
         if action == "idle":
             cycle = tuple(math.sin(2.0*math.pi*i/6.0+phase) for i in range(7))
@@ -627,7 +627,7 @@ def enhance_motion(entity, action, clip, additions):
         write(name, "rotation", tuple((amplitude*cycle[i], 0, amplitude*.22*math.sin(phase+i*.8)) for i in range(7)))
         write(name, "position", tuple((0, lift[i], amplitude*.002*cycle[i]) for i in range(7)))
     for index, name in enumerate(("left_tendril","right_tendril")):
-        if name not in bones:
+        if name not in rig_bones:
             continue
         side = -1.0 if index == 0 else 1.0
         if action == "idle":
@@ -780,6 +780,7 @@ def enhance_shared_motion(animations, additions_by_entity):
 
 def main():
     additions_by_entity={}
+    rig_bones_by_entity={}
     for e in IDS:
         src=SRC/"geo/entity"/(e+".geo.json")
         data=json.loads(src.read_text(encoding="utf-8"))
@@ -791,6 +792,7 @@ def main():
         dest=OUT/"geo/entity"/src.name; dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
         additions_by_entity[e]=additions
+        rig_bones_by_entity[e]=names
     src=SRC/"animations/entity/outlands_monster.animation.json"
     anim=json.loads(src.read_text(encoding="utf-8"))["animations"]
     for e in IDS:
@@ -845,7 +847,7 @@ def main():
                 elif e=="nightmare_wardened" and action=="attack":
                     vals=([0,0,0],[-amp*.5,0,amp*.8],[amp*.9,0,-amp*.3])
                 clip.setdefault("bones",{})[b["name"]]={"rotation":{"0.0":vals[0],str(mid):vals[1],str(duration):vals[2]}}
-            enhance_motion(e, action, clip, additions_by_entity[e])
+            enhance_motion(e, action, clip, additions_by_entity[e], rig_bones_by_entity[e])
     enhance_shared_motion(anim, additions_by_entity)
     reflect_animations(anim)
     dest=OUT/"animations/entity/outlands_monster.animation.json"
