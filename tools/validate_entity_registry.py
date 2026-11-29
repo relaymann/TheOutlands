@@ -282,7 +282,7 @@ def audit_once():
     colossus_source = read("java/com/relaymann/theoutlands/entity/ColossusEntity.java")
     if any(token not in dredge_source for token in ("searchTicks<=80", "Math.cos(angle)", "Math.sin(angle)", "hasTrail")):
         errors.append("Dredge is missing its timed search around the last trail position")
-    if any(token not in nightmare_source for token in ("nightmare_search_ticks", "searchTicks <= 90", "Math.cos(angle)", "Math.sin(angle)", "hasMemory")):
+    if any(token not in nightmare_source for token in ("nightmare_search_ticks", "searchTicks <= 240", "Math.cos(angle)", "Math.sin(angle)", "hasMemory")):
         errors.append("Nightmare predators are missing their timed search around the last seen position")
     if 'playHorrorAnimation("attack_colossus")' not in colossus_source:
         errors.append("Colossus ground strike is missing its creature-specific impact animation")
