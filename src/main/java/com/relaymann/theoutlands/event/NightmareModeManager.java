@@ -97,6 +97,10 @@ public final class NightmareModeManager {
                 double dx = player.getX() - level.getSharedSpawnPos().getX();
                 double dz = player.getZ() - level.getSharedSpawnPos().getZ();
                 double distanceFromSpawn = Math.sqrt(dx * dx + dz * dz);
+                if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)) {
+                    NEXT_EVENT.remove(player.getUUID());
+                    continue;
+                }
                 Long next = NEXT_EVENT.get(player.getUUID());
                 if (next == null) {
                     int delay = nextEventDelay(player, level.getDayTime(), distanceFromSpawn);
@@ -228,57 +232,99 @@ public final class NightmareModeManager {
 
     private static void spawnThreats(ServerPlayer player, int count, boolean empowered) {
         List<net.minecraft.world.entity.EntityType<? extends Mob>> threats = threatTypes();
-        // Keep group encounters dangerous without allowing a single event to dump
-        // a large pack on the player at once.
         int boundedCount = Math.min(2, Math.max(0, count));
-        for (int i = 0; i < boundedCount; i++) {
-            spawnThreat(player, threats.get(player.getRandom().nextInt(threats.size())), empowered);
+        int offset = player.getRandom().nextInt(threats.size());
+        for (int spawned = 0; spawned < boundedCount; spawned++) {
+            boolean success = false;
+            for (int index = 0; index < threats.size(); index++) {
+                var type = threats.get((index + offset + index) % threats.size());
+                if (spawnThreat(player, type, empowered)) {
+                    success = true;
+                    offset = (offset + index + 1) % threats.size();
+                    break;
+                }
+            }
+            if (!success) return;
         }
     }
 
-    private static void spawnThreat(ServerPlayer player,
-                                    net.minecraft.world.entity.EntityType<? extends Mob> type,
-                                    boolean empowered) {
+    private static boolean spawnThreat(ServerPlayer player,
+                                       net.minecraft.world.entity.EntityType<? extends Mob> type,
+                                       boolean empowered) {
         ServerLevel level = player.serverLevel();
-        double spawnDx = player.getX() - level.getSharedSpawnPos().getX();
-        double spawnDz = player.getZ() - level.getSharedSpawnPos().getZ();
-        double distanceFromSpawn = Math.hypot(spawnDx, spawnDz);
-        if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)) return;
-
-        double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
-        // Spawn outside immediate combat range so the encounter approaches
-        // instead of materializing almost on top of the player.
-        double distance = 40.0D + player.getRandom().nextDouble() * 16.0D;
-        int x = net.minecraft.util.Mth.floor(player.getX() + Math.cos(angle) * distance);
-        int z = net.minecraft.util.Mth.floor(player.getZ() + Math.sin(angle) * distance);
-        BlockPos column = new BlockPos(x, net.minecraft.util.Mth.floor(player.getY()), z);
-        if (!level.hasChunkAt(column)) return;
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos spawn = new BlockPos(x, y, z);
-        if (!level.hasChunkAt(spawn)) return;
-        BlockPos floor = spawn.below();
-        if (!level.getFluidState(spawn).isEmpty()
-                || !level.getBlockState(floor).isSolidRender(level, floor)) return;
+        double dx = player.getX() - level.getSharedSpawnPos().getX();
+        double dz = player.getZ() - level.getSharedSpawnPos().getZ();
+        double distanceFromSpawn = Math.hypot(dx, dz);
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)
+                || !EncounterReliabilityPolicy.canSpawnCreatureAtDistance(id, true, distanceFromSpawn)) return false;
 
         int activePack = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(128.0D),
                 candidate -> candidate.isAlive()
                         && candidate.getTags().contains("theoutlands_nightmare_spawn")).size();
-        if (activePack >= 10) return;
+        if (activePack >= 10) return false;
+
+        boolean underground = player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                player.blockPosition().getX(), player.blockPosition().getZ()) - 5.0D;
+        for (int attempt = 0; attempt < 48; attempt++) {
+            double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
+            double radius = 32.0D + player.getRandom().nextDouble() * 24.0D;
+            int x = net.minecraft.util.Mth.floor(player.getX() + Math.cos(angle) * radius);
+            int z = net.minecraft.util.Mth.floor(player.getZ() + Math.sin(angle) * radius);
+            BlockPos column = new BlockPos(x, net.minecraft.util.Mth.floor(player.getY()), z);
+            if (!level.hasChunkAt(column)) continue;
+            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (!underground) {
+                if (Math.abs(surfaceY - player.getY()) > 16.0D) continue;
+                if (spawnThreatAt(player, type, empowered, new BlockPos(x, surfaceY, z))) return true;
+                continue;
+            }
+            int centerY = net.minecraft.util.Mth.floor(player.getY());
+            for (int step = 0; step <= 24; step++) {
+                int offsetY = step == 0 ? 0 : (step % 2 == 0 ? step / 2 : -(step + 1) / 2);
+                int y = centerY + offsetY;
+                if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 3) continue;
+                if (spawnThreatAt(player, type, empowered, new BlockPos(x, y, z))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean spawnThreatAt(ServerPlayer player,
+                                         net.minecraft.world.entity.EntityType<? extends Mob> type,
+                                         boolean empowered, BlockPos spawn) {
+        ServerLevel level = player.serverLevel();
+        if (!level.hasChunkAt(spawn) || !level.getWorldBorder().isWithinBounds(spawn)) return false;
+        BlockPos floor = spawn.below();
+        BlockPos head = spawn.above();
+        if (!level.getFluidState(spawn).isEmpty() || !level.getFluidState(head).isEmpty()
+                || !level.getBlockState(floor).isSolidRender(level, floor)
+                || !level.getBlockState(spawn).getCollisionShape(level, spawn).isEmpty()
+                || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
+                && !level.getBiome(spawn).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
+        if (type == OutlandsEntities.STILLBORN_STATUE.get() && spawn.getY() > 64) return false;
+        if (type == OutlandsEntities.DREDGE.get() && spawn.getY() > 80) return false;
 
         Mob mob = type.create(level);
-        if (mob == null) return;
-        mob.moveTo(x + 0.5D, y, z + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
+        if (mob == null) return false;
+        mob.moveTo(spawn.getX() + 0.5D, spawn.getY(),
+                spawn.getZ() + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawn), MobSpawnType.EVENT, null);
         if (!level.noCollision(mob, mob.getBoundingBox())) {
             mob.discard();
-            return;
+            return false;
         }
         if (empowered) empower(mob);
         mob.addTag("theoutlands_nightmare_spawn");
         if (type == OutlandsEntities.STALKER.get()) mob.addTag("theoutlands_nightmare_stalker");
         mob.setPersistenceRequired();
         mob.setTarget(player);
-        if (!level.addFreshEntity(mob)) mob.discard();
+        if (!level.addFreshEntity(mob)) {
+            mob.discard();
+            return false;
+        }
+        return true;
     }
 
     /** NIGHTMARE event-spawned creatures are faster and tougher, not merely more numerous. */

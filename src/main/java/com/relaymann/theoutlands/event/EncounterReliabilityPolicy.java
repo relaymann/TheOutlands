@@ -28,6 +28,11 @@ public final class EncounterReliabilityPolicy {
                 : minimum;
     }
 
+    public static boolean canSpawnCreatureAtDistance(String creatureId, boolean nightmare, double distance) {
+        return Double.isFinite(distance)
+                && distance >= creatureMinimumDistance(creatureId, nightmare);
+    }
+
     public static int initialDelayTicks(boolean nightmare) {
         return nightmare ? 300 : 600;
     }
@@ -47,10 +52,9 @@ public final class EncounterReliabilityPolicy {
     }
 
     public static boolean shouldAttempt(boolean alive, boolean eligibleMode, boolean inOverworld,
-                                        boolean ecosystemEnabled, boolean sleeping, boolean passenger,
-                                        boolean inFluid, double distanceFromSpawn, double minimumDistance) {
-        return alive && eligibleMode && inOverworld && ecosystemEnabled && !sleeping
-                && !passenger && !inFluid && Double.isFinite(distanceFromSpawn)
-                && distanceFromSpawn >= minimumDistance;
+                                        boolean sleeping, boolean passenger, boolean inFluid,
+                                        double distanceFromSpawn, double minimumDistance) {
+        return alive && eligibleMode && inOverworld && !sleeping && !passenger && !inFluid
+                && Double.isFinite(distanceFromSpawn) && distanceFromSpawn >= minimumDistance;
     }
 }

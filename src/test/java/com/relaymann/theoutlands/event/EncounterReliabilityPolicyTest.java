@@ -23,6 +23,15 @@ class EncounterReliabilityPolicyTest {
     }
 
     @Test
+    void everyEncounterSpawnPathEnforcesTheSameCreatureDistanceGate() {
+        assertTrue(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_hound", true, 900.0D));
+        assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_wardened", true, 2_000.0D));
+        assertTrue(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_wardened", true, 2_125.0D));
+        assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_unbound", true, 1_274.0D));
+        assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("hunter", false, Double.NaN));
+    }
+
+    @Test
     void nightmareEncountersBeginAndRepeatMoreFrequently() {
         assertTrue(EncounterReliabilityPolicy.initialDelayTicks(true)
                 < EncounterReliabilityPolicy.initialDelayTicks(false));
@@ -42,16 +51,14 @@ class EncounterReliabilityPolicyTest {
 
     @Test
     void attemptsRequireAValidSurvivalWorldAndProgressionState() {
-        assertTrue(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
+        assertTrue(EncounterReliabilityPolicy.shouldAttempt(true, true, true,
                 false, false, false, 2_000.0D, 1_000.0D));
-        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
+        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true,
                 false, false, false, 999.0D, 1_000.0D));
-        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
+        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true,
                 true, false, false, 2_000.0D, 1_000.0D));
-        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
+        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true,
                 false, false, true, 2_000.0D, 1_000.0D));
-        assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, false,
-                false, false, false, 2_000.0D, 1_000.0D));
         assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
                 false, false, false, Double.NaN, 1_000.0D));
     }
