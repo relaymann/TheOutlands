@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import math
 from pathlib import Path
 
 SRC = Path("src/main/resources/assets/theoutlands")
