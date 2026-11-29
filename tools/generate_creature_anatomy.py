@@ -392,10 +392,10 @@ def sculpt(e, rig):
     rib_y0 = body[1] + height * .24
     rib_y1 = body[1] + height * .78
     additions.extend([
-        overlay("lateral_rib_shell_l","body",(center-width*.49,rib_y0,front-.34,center-width*.24,rib_y1,rear+.12),(0,56)),
-        overlay("lateral_rib_shell_r","body",(center+width*.24,rib_y0,front-.34,center+width*.49,rib_y1,rear+.12),(16,56)),
-        overlay("sternum_keel","body",(center-width*.13,body[1]+height*.18,front-.9,center+width*.13,body[1]+height*.84,front-.34),(32,56)),
-        overlay("dorsal_lumbar_shell","body",(center-width*.25,body[1]+height*.34,rear-.28,center+width*.25,body[1]+height*.82,rear+.32),(48,56)),
+        overlay("lateral_rib_shell_l","body",(center-width*.49,rib_y0,front-.34,center-width*.24,rib_y1,rear+.12),(0,40)),
+        overlay("lateral_rib_shell_r","body",(center+width*.24,rib_y0,front-.34,center+width*.49,rib_y1,rear+.12),(16,40)),
+        overlay("sternum_keel","body",(center-width*.13,body[1]+height*.18,front-.9,center+width*.13,body[1]+height*.84,front-.34),(32,40)),
+        overlay("dorsal_lumbar_shell","body",(center-width*.25,body[1]+height*.34,rear-.28,center+width*.25,body[1]+height*.82,rear+.32),(48,40)),
         overlay("pelvic_front_shell","body",(center-width*.32,body[1]+height*.72,front-.68,center+width*.32,body[1]+height*.96,front+.12),(0,48))
     ])
     for side, arm_name in (("l","left_arm"),("r","right_arm")):
