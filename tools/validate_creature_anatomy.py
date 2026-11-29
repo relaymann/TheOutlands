@@ -107,6 +107,17 @@ for entity in IDS:
                 track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
                 moving=any(isinstance(value,list) and any(abs(float(v))>0 for v in value[:3]) for value in track.values())
                 if not moving: raise SystemExit("%s %s has a static beast anatomy bone: %s"%(entity,action,bone_name))
+shared_clips=[(name,clip) for name,clip in animations.items()
+              if not any(name.endswith("_"+entity) for entity in IDS)]
+if not shared_clips: raise SystemExit("Missing shared creature action animations")
+for clip_name, clip in shared_clips:
+    clip_bones=set(clip.get("bones",{}))
+    for entity, anatomy in sets.items():
+        missing=anatomy-clip_bones
+        if missing: raise SystemExit("%s lacks articulated anatomy for %s: %s"%(clip_name,entity,sorted(missing)))
+        for bone_name in anatomy:
+            track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
+            if len(track)<3: raise SystemExit("%s has an under-keyed shared anatomy track: %s"%(clip_name,bone_name))
 if len({tuple(sorted(v)) for v in sets.values()})!=len(IDS):
     raise SystemExit("Creature anatomy signatures are not individually distinct")
 print("Anatomy audit passed: 24 unique rigs, %d anatomical bones, 120 fully articulated creature clips."%sum(map(len,sets.values())))

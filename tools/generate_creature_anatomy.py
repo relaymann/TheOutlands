@@ -713,6 +713,70 @@ def reflect_animations(animations):
                     for key,value in list(track.items()):
                         track[key] = transform(value,channel)
 
+def enhance_shared_motion(animations, additions_by_entity):
+    looping = {"idle","walk","sprint","crawl","crawl_sprint","heavy_walk","hover","stalk_idle","watch_idle","statue_idle","stalk"}
+    striking = {"attack","scream","lunge","pounce","reveal","drop","ground_slam","attack_bite","attack_heavy","attack_sweep"}
+    descending = {"burrow","emerge"}
+    for clip_name, clip in animations.items():
+        if any(clip_name.endswith("_"+entity) for entity in IDS):
+            continue
+        action = clip_name.rsplit(".",1)[-1]
+        duration = float(clip.get("animation_length",1))
+        if duration <= 0:
+            continue
+        middle = round(duration*(.38 if action in striking else .62 if action.startswith("death") else .5),3)
+        tracks = clip.setdefault("bones",{})
+        for entity in IDS:
+            seed = sum(ord(char) for char in entity) % 13
+            stride, lean, twist, arm, leg, head, jaw, bob = MOTION[entity]
+            phase = seed*.19
+            for part in additions_by_entity[entity]:
+                bone_name = part["name"]
+                local = bone_name.lower()
+                weight = .34 if any(token in local for token in ("shell","plate","armor","keel","ridge")) else 1.0
+                if any(token in local for token in ("tendril","cord","cable","tail","hook","claw","feeler")):
+                    weight *= 1.65
+                if any(token in local for token in ("eye","optic","lens")):
+                    weight *= 1.2
+                amplitude = max(.8,twist*.22)*weight
+                side = -1.0 if (seed+len(local)) % 2 else 1.0
+                if action in looping:
+                    if action in ("walk","sprint","crawl","crawl_sprint","heavy_walk"):
+                        speed = 1.0 if action in ("walk","heavy_walk") else 1.45 if action in ("sprint","crawl_sprint") else .82
+                        amount = amplitude*speed
+                        values = ((-amount*math.sin(phase),0,side*amount*.16),
+                                  (amount*math.sin(phase+.95),0,-side*amount*.16),
+                                  (-amount*math.sin(phase),0,side*amount*.16))
+                        positions = ((0,0,0),(0,abs(amount)*.006,0),(0,0,0))
+                    elif action == "hover":
+                        values = ((amplitude*.42,0,side*amplitude*.2),(-amplitude*.42,0,-side*amplitude*.2),(amplitude*.42,0,side*amplitude*.2))
+                        positions = ((0,0,0),(0,.08,0),(0,0,0))
+                    else:
+                        sway = amplitude*(.18 if action in ("watch_idle","statue_idle") else .42)
+                        values = ((sway*math.sin(phase),0,side*sway*.2),
+                                  (-sway*math.sin(phase),side*sway*.18,-side*sway*.2),
+                                  (sway*math.sin(phase),0,side*sway*.2))
+                        positions = ((0,0,0),(0,.035,0),(0,0,0))
+                elif action in striking:
+                    strike = amplitude*(1.45 if action in ("ground_slam","drop","attack_heavy") else 1.0)
+                    values = ((0,0,0),(side*strike*.7,-side*strike*.32,side*strike),(side*strike*.12,0,-side*strike*.18))
+                    impact = -.24 if action in ("ground_slam","drop") else -.08
+                    positions = ((0,0,0),(0,impact,0),(0,.025,0))
+                elif action in descending:
+                    direction = -1.0 if action == "burrow" else 1.0
+                    values = ((0,0,0),(direction*amplitude*.45,side*amplitude*.18,0),(direction*amplitude*.8,side*amplitude*.28,0))
+                    positions = ((0,0,0),(0,-direction*.14,0),(0,-direction*.28,0))
+                elif action.startswith("death"):
+                    values = ((0,0,0),(amplitude*.6,side*amplitude*.25,0),(amplitude*1.35,side*amplitude*.55,side*amplitude*.18))
+                    positions = ((0,0,0),(0,-.1,0),(0,-.28,0))
+                else:
+                    values = ((0,0,0),(side*amplitude*.5,0,amplitude*.25),(0,0,0))
+                    positions = ((0,0,0),(0,.03,0),(0,0,0))
+                keys = {"0.0":[round(v,3) for v in values[0]],str(middle):[round(v,3) for v in values[1]],str(duration):[round(v,3) for v in values[2]]}
+                position_keys = {"0.0":[round(v,3) for v in positions[0]],str(middle):[round(v,3) for v in positions[1]],str(duration):[round(v,3) for v in positions[2]]}
+                tracks[bone_name] = {"rotation":keys,"position":position_keys}
+
+
 def main():
     additions_by_entity={}
     for e in IDS:
@@ -781,6 +845,7 @@ def main():
                     vals=([0,0,0],[-amp*.5,0,amp*.8],[amp*.9,0,-amp*.3])
                 clip.setdefault("bones",{})[b["name"]]={"rotation":{"0.0":vals[0],str(mid):vals[1],str(duration):vals[2]}}
             enhance_motion(e, action, clip, additions_by_entity[e])
+    enhance_shared_motion(anim, additions_by_entity)
     reflect_animations(anim)
     dest=OUT/"animations/entity/outlands_monster.animation.json"
     dest.parent.mkdir(parents=True,exist_ok=True)
