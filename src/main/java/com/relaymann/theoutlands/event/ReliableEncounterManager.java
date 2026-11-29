@@ -47,8 +47,8 @@ public final class ReliableEncounterManager {
                 double minimum = EncounterReliabilityPolicy.minimumProgressDistance(
                         nightmare, OutlandsConfig.FIRST_ANOMALY_DISTANCE.get());
                 if (!EncounterReliabilityPolicy.shouldAttempt(player.isAlive(), true, true,
-                        OutlandsConfig.ENTITY_ECOSYSTEM_ENABLED.get(), player.isSleeping(),
-                        player.isPassenger(), player.isInWaterOrBubble(), distance, minimum)) {
+                        player.isSleeping(), player.isPassenger(), player.isInWaterOrBubble(),
+                        distance, minimum)) {
                     NEXT_ATTEMPT.remove(player.getUUID());
                     continue;
                 }
@@ -116,7 +116,7 @@ public final class ReliableEncounterManager {
 
     private static boolean spawnAtLoadedPosition(ServerLevel level, ServerPlayer player,
                                                  EntityType<? extends Mob> type, boolean underground) {
-        for (int attempt = 0; attempt < 32; attempt++) {
+        for (int attempt = 0; attempt < 48; attempt++) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
             double radius = 18.0D + player.getRandom().nextDouble() * 14.0D;
             int x = Mth.floor(player.getX() + Math.cos(angle) * radius);
@@ -129,9 +129,9 @@ public final class ReliableEncounterManager {
                 continue;
             }
             int centerY = Mth.floor(player.getY());
-            for (int step = 0; step <= 12; step++) {
+            for (int step = 0; step <= 24; step++) {
                 int y = centerY + (step == 0 ? 0 : (step % 2 == 0 ? step / 2 : -(step + 1) / 2));
-                if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 2) continue;
+                if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 3) continue;
                 if (trySpawn(level, player, type, new BlockPos(x, y, z))) return true;
             }
         }
@@ -147,6 +147,11 @@ public final class ReliableEncounterManager {
                 || !level.getBlockState(floor).isSolidRender(level, floor)
                 || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        double candidateDistance = Math.hypot(pos.getX() - level.getSharedSpawnPos().getX(),
+                pos.getZ() - level.getSharedSpawnPos().getZ());
+        String creatureId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!EncounterReliabilityPolicy.canSpawnCreatureAtDistance(
+                creatureId, NightmareMode.isEnabled(level), candidateDistance)) return false;
         if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
                 && !level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
         if (type == OutlandsEntities.CAVE_JAR.get() && pos.getY() > 48) return false;
