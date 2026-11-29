@@ -60,6 +60,8 @@ public final class OutlandsGeoModel<T extends OutlandsGeoMonster> extends GeoMod
             if (rightPupil != null) { rightPupil.setRotY(rightPupil.getRotY() + pupilYaw * 0.96F); rightPupil.setRotX(rightPupil.getRotX() + pupilPitch * 0.94F); }
         }
 
+        animateSecondaryAnatomy(entity, animationState, id);
+
         GeoBone jaw = getAnimationProcessor().getBone("jaw");
         if (jaw != null && (entity.getType() == com.relaymann.theoutlands.entity.OutlandsEntities.STALKER.get()
                 || entity.getType() == com.relaymann.theoutlands.entity.OutlandsEntities.DEATH.get()
@@ -67,5 +69,36 @@ public final class OutlandsGeoModel<T extends OutlandsGeoMonster> extends GeoMod
             float twitch = Mth.sin((entity.tickCount + animationState.getPartialTick()) * 0.19F) * 0.018F;
             jaw.setRotX(jaw.getRotX() + twitch);
         }
+    private void animateSecondaryAnatomy(T entity, AnimationState<T> animationState, String id) {
+        float time = entity.tickCount + animationState.getPartialTick();
+        boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004D;
+        float phase = time * (moving ? 0.28F : 0.105F) + (id.hashCode() & 255) * 0.013F;
+        float breath = Mth.sin(phase) * (moving ? 0.012F : 0.026F);
+        float sway = Mth.sin(phase * 0.73F + 1.1F) * (moving ? 0.035F : 0.018F);
+        addBoneRotation("spine", breath, 0.0F, sway);
+        addBoneRotation("neck", -breath * 0.7F, sway * 0.35F, 0.0F);
+        addBoneRotation("shoulder_left", sway * 0.6F, 0.0F, breath);
+        addBoneRotation("shoulder_right", -sway * 0.6F, 0.0F, -breath);
+        addBoneRotation("left_tendril", 0.0F, sway, Mth.sin(phase * 0.91F) * 0.065F);
+        addBoneRotation("right_tendril", 0.0F, -sway, -Mth.sin(phase * 0.87F + 0.8F) * 0.065F);
+        addBoneRotation("tendril_left", 0.0F, sway, Mth.sin(phase * 0.91F) * 0.065F);
+        addBoneRotation("tendril_right", 0.0F, -sway, -Mth.sin(phase * 0.87F + 0.8F) * 0.065F);
+        addBoneRotation("tail", 0.0F, Mth.sin(phase * 0.68F) * 0.055F, 0.0F);
+        addBoneRotation("tail_tip", 0.0F, Mth.sin(phase * 0.94F + 0.6F) * 0.09F, 0.0F);
+        addBoneRotation("wing_left", 0.0F, 0.0F, Mth.sin(phase * 0.7F) * 0.035F);
+        addBoneRotation("wing_right", 0.0F, 0.0F, -Mth.sin(phase * 0.7F) * 0.035F);
+        addBoneRotation("finger_left", 0.0F, 0.0F, Mth.sin(phase * 1.3F) * 0.045F);
+        addBoneRotation("finger_right", 0.0F, 0.0F, -Mth.sin(phase * 1.21F) * 0.045F);
+    }
+
+    private void addBoneRotation(String name, float x, float y, float z) {
+        GeoBone bone = getAnimationProcessor().getBone(name);
+        if (bone != null) {
+            bone.setRotX(bone.getRotX() + x);
+            bone.setRotY(bone.getRotY() + y);
+            bone.setRotZ(bone.getRotZ() + z);
+        }
+    }
+
     }
 }
