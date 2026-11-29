@@ -501,20 +501,22 @@ public final class NightmareModeManager {
             return;
         }
         long elapsed = level.getGameTime() - started;
-        int stage = elapsed >= 1_800L ? 3 : elapsed >= 1_200L ? 2 : elapsed >= 600L ? 1 : 0;
         int previous = BLOOD_MOON_STAGE.getOrDefault(level, 0);
-        if (stage <= previous) return;
-        BLOOD_MOON_STAGE.put(level, stage);
+        int stage = NightmareEventPolicy.nextBloodMoonStage(previous, elapsed);
+        if (stage == previous) return;
         ServerPlayer player = level.players().stream().filter(NightmareModeManager::eligible).findFirst().orElse(null);
         if (player == null) return;
+        boolean spawned;
         if (stage == 1) {
-            spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
+            spawned = spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
         } else if (stage == 2) {
-            spawnThreat(player, OutlandsEntities.NIGHTMARE_WARDENED.get(), true);
+            spawned = spawnThreat(player, OutlandsEntities.NIGHTMARE_WARDENED.get(), true);
         } else {
-            spawnThreat(player, OutlandsEntities.NIGHTMARE_UNBOUND.get(), true);
-            spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
+            boolean unboundSpawned = spawnThreat(player, OutlandsEntities.NIGHTMARE_UNBOUND.get(), true);
+            boolean houndSpawned = spawnThreat(player, OutlandsEntities.NIGHTMARE_HOUND.get(), true);
+            spawned = unboundSpawned || houndSpawned;
         }
+        if (spawned) BLOOD_MOON_STAGE.put(level, stage);
     }
 
     private static void tickAshfall(ServerLevel level) {
