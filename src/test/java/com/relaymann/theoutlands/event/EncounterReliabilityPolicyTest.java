@@ -89,6 +89,6 @@ class EncounterReliabilityPolicyTest {
         assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true,
                 false, false, true, 2_000.0D, 1_000.0D));
         assertFalse(EncounterReliabilityPolicy.shouldAttempt(true, true, true, true,
-                false, false, false, Double.NaN, 1_000.0D));
+                false, false, Double.NaN, 1_000.0D));
     }
 }
