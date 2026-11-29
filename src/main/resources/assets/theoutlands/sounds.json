@@ -10,7 +10,7 @@
   "null_apostle_whisper": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:null_apostle_whisper",
         "volume": 0.16
       }
     ]
@@ -51,7 +51,7 @@
   "stillborn_stone": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:stillborn_stone",
         "volume": 0.8
       }
     ]
@@ -59,7 +59,7 @@
   "stillborn_strike": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:stillborn_strike",
         "volume": 0.9
       }
     ]
@@ -67,7 +67,7 @@
   "agitated_warning": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:agitated_warning",
         "volume": 0.85
       }
     ]
@@ -75,7 +75,7 @@
   "agitated_charge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:agitated_charge",
         "volume": 0.95
       }
     ]
@@ -83,7 +83,7 @@
   "cavejar_stalk": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:cavejar_stalk",
         "volume": 0.7
       }
     ]
@@ -91,7 +91,7 @@
   "stalker_breath": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:stalker_breath",
         "volume": 0.32
       }
     ]
@@ -99,7 +99,7 @@
   "observer_click": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:observer_click",
         "volume": 0.2
       }
     ]
@@ -107,7 +107,7 @@
   "lurker_breath": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:lurker_breath",
         "volume": 0.72
       }
     ]
@@ -115,7 +115,7 @@
   "lurker_hit": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:lurker_hit",
         "volume": 0.75
       }
     ]
@@ -123,7 +123,7 @@
   "howler_breath": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:howler_breath",
         "volume": 0.7
       }
     ]
@@ -131,7 +131,7 @@
   "howler_call": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:howler_call",
         "volume": 0.95
       }
     ]
@@ -139,7 +139,7 @@
   "howler_hit": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:howler_hit",
         "volume": 0.78
       }
     ]
@@ -147,7 +147,7 @@
   "dredge_crawl": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:dredge_crawl",
         "volume": 0.66
       }
     ]
@@ -155,7 +155,7 @@
   "dredge_lunge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:dredge_lunge",
         "volume": 0.85
       }
     ]
@@ -163,7 +163,7 @@
   "dredge_hit": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:dredge_hit",
         "volume": 0.75
       }
     ]
@@ -171,7 +171,7 @@
   "fear_presence": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:fear_presence",
         "volume": 0.2
       }
     ]
@@ -179,7 +179,7 @@
   "death_presence": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:death_presence",
         "volume": 0.26
       }
     ]
@@ -187,7 +187,7 @@
   "almighty_presence": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:almighty_presence",
         "volume": 0.78
       }
     ]
@@ -195,7 +195,7 @@
   "structure_cabin": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_cabin",
         "volume": 1
       }
     ]
@@ -203,7 +203,7 @@
   "structure_watchtower": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_watchtower",
         "volume": 1
       }
     ]
@@ -211,7 +211,7 @@
   "structure_bunker": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_bunker",
         "volume": 1
       }
     ]
@@ -219,7 +219,7 @@
   "structure_shrine": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_shrine",
         "volume": 1
       }
     ]
@@ -227,7 +227,7 @@
   "structure_observatory": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_observatory",
         "volume": 1
       }
     ]
@@ -235,7 +235,7 @@
   "structure_death_archive": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_death_archive",
         "volume": 1
       }
     ]
@@ -243,7 +243,7 @@
   "structure_research_facility": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_research_facility",
         "volume": 1
       }
     ]
@@ -251,7 +251,7 @@
   "structure_apostle_cathedral": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_apostle_cathedral",
         "volume": 1
       }
     ]
@@ -259,7 +259,7 @@
   "structure_forsaken_settlement": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_forsaken_settlement",
         "volume": 1
       }
     ]
@@ -267,7 +267,7 @@
   "structure_last_outpost": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_last_outpost",
         "volume": 1
       }
     ]
@@ -275,7 +275,7 @@
   "structure_forgotten_station": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_forgotten_station",
         "volume": 1
       }
     ]
@@ -283,7 +283,7 @@
   "structure_null_chamber": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_null_chamber",
         "volume": 1
       }
     ]
@@ -291,7 +291,7 @@
   "structure_hollow_crypt": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_hollow_crypt",
         "volume": 1
       }
     ]
@@ -299,7 +299,7 @@
   "structure_boundary_monument": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:structure_boundary_monument",
         "volume": 1
       }
     ]
@@ -307,7 +307,7 @@
   "pilgrim_breath": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:pilgrim_breath",
         "volume": 0.38
       }
     ]
@@ -315,7 +315,7 @@
   "pilgrim_hurt": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:pilgrim_hurt",
         "volume": 0.6
       }
     ]
@@ -323,7 +323,7 @@
   "ceiling_crawl": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:ceiling_crawl",
         "volume": 0.65
       }
     ]
@@ -331,7 +331,7 @@
   "ceiling_hit": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:ceiling_hit",
         "volume": 0.8
       }
     ]
@@ -339,7 +339,7 @@
   "colossus_step": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:colossus_step",
         "volume": 0.75
       }
     ]
@@ -347,7 +347,7 @@
   "colossus_hurt": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:colossus_hurt",
         "volume": 0.95
       }
     ]
@@ -355,7 +355,7 @@
   "pilgrim_step": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:pilgrim_step",
         "volume": 0.25
       }
     ]
@@ -363,7 +363,7 @@
   "ceiling_drop": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:ceiling_drop",
         "volume": 0.8
       }
     ]
@@ -371,7 +371,7 @@
   "colossus_warning": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:colossus_warning",
         "volume": 0.8
       }
     ]
@@ -379,7 +379,7 @@
   "colossus_stomp": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:colossus_stomp",
         "volume": 1.5
       }
     ]
@@ -387,7 +387,7 @@
   "colossus_rumble": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:colossus_rumble",
         "volume": 0.72
       }
     ]
@@ -395,7 +395,7 @@
   "nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:nightmare_watcher",
         "volume": 0.52
       }
     ]
@@ -403,7 +403,7 @@
   "nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:nightmare_hound",
         "volume": 0.85
       }
     ]
@@ -411,7 +411,7 @@
   "nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:nightmare_wardened",
         "volume": 0.85
       }
     ]
@@ -419,7 +419,7 @@
   "nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:nightmare_false_survivor",
         "volume": 0.52
       }
     ]
@@ -427,7 +427,7 @@
   "nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:nightmare_unbound",
         "volume": 0.52
       }
     ]
@@ -435,7 +435,7 @@
   "stalker_joint": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:stalker_joint",
         "volume": 0.62
       }
     ]
@@ -443,7 +443,7 @@
   "stalker_lunge": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:stalker_lunge",
         "volume": 0.92
       }
     ]
@@ -451,7 +451,7 @@
   "nightmare_screech": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:nightmare_screech",
         "volume": 0.82
       }
     ]
@@ -459,7 +459,7 @@
   "hunter_pounce": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:hunter_pounce",
         "volume": 0.88
       }
     ]
@@ -467,7 +467,7 @@
   "creature_ambient_null": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_null",
         "volume": 0.28
       }
     ]
@@ -475,7 +475,7 @@
   "creature_move_null": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_null",
         "volume": 0.56
       }
     ]
@@ -483,7 +483,7 @@
   "creature_attack_null": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_null",
         "volume": 0.92
       }
     ]
@@ -491,7 +491,7 @@
   "creature_hurt_null": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_null",
         "volume": 0.72
       }
     ]
@@ -499,7 +499,7 @@
   "creature_death_null": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_null",
         "volume": 0.86
       }
     ]
@@ -507,7 +507,7 @@
   "creature_ambient_fear": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_fear",
         "volume": 0.28
       }
     ]
@@ -515,7 +515,7 @@
   "creature_move_fear": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_fear",
         "volume": 0.56
       }
     ]
@@ -523,7 +523,7 @@
   "creature_attack_fear": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_fear",
         "volume": 0.92
       }
     ]
@@ -531,7 +531,7 @@
   "creature_hurt_fear": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_fear",
         "volume": 0.72
       }
     ]
@@ -539,7 +539,7 @@
   "creature_death_fear": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_fear",
         "volume": 0.86
       }
     ]
@@ -547,7 +547,7 @@
   "creature_ambient_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_ambient_death",
         "volume": 0.28
       }
     ]
@@ -555,7 +555,7 @@
   "creature_move_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_move_death",
         "volume": 0.56
       }
     ]
@@ -563,7 +563,7 @@
   "creature_attack_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_attack_death",
         "volume": 0.92
       }
     ]
@@ -571,7 +571,7 @@
   "creature_hurt_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_hurt_death",
         "volume": 0.72
       }
     ]
@@ -579,7 +579,7 @@
   "creature_death_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_death",
         "volume": 0.86
       }
     ]
@@ -587,7 +587,7 @@
   "creature_ambient_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_almighty",
         "volume": 0.28
       }
     ]
@@ -595,7 +595,7 @@
   "creature_move_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_almighty",
         "volume": 0.56
       }
     ]
@@ -603,7 +603,7 @@
   "creature_attack_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_almighty",
         "volume": 0.92
       }
     ]
@@ -611,7 +611,7 @@
   "creature_hurt_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_almighty",
         "volume": 0.72
       }
     ]
@@ -619,7 +619,7 @@
   "creature_death_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_almighty",
         "volume": 0.86
       }
     ]
@@ -627,7 +627,7 @@
   "creature_ambient_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_null_apostle",
         "volume": 0.28
       }
     ]
@@ -635,7 +635,7 @@
   "creature_move_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_null_apostle",
         "volume": 0.56
       }
     ]
@@ -643,7 +643,7 @@
   "creature_attack_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_null_apostle",
         "volume": 0.92
       }
     ]
@@ -651,7 +651,7 @@
   "creature_hurt_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_null_apostle",
         "volume": 0.72
       }
     ]
@@ -659,7 +659,7 @@
   "creature_death_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_null_apostle",
         "volume": 0.86
       }
     ]
@@ -667,7 +667,7 @@
   "creature_ambient_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_cave_jar",
         "volume": 0.28
       }
     ]
@@ -675,7 +675,7 @@
   "creature_move_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_cave_jar",
         "volume": 0.56
       }
     ]
@@ -683,7 +683,7 @@
   "creature_attack_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_cave_jar",
         "volume": 0.92
       }
     ]
@@ -691,7 +691,7 @@
   "creature_hurt_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_cave_jar",
         "volume": 0.72
       }
     ]
@@ -699,7 +699,7 @@
   "creature_death_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_cave_jar",
         "volume": 0.86
       }
     ]
@@ -707,7 +707,7 @@
   "creature_ambient_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:creature_ambient_stalker",
         "volume": 0.28
       }
     ]
@@ -715,7 +715,7 @@
   "creature_move_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:creature_move_stalker",
         "volume": 0.56
       }
     ]
@@ -723,7 +723,7 @@
   "creature_attack_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:creature_attack_stalker",
         "volume": 0.92
       }
     ]
@@ -731,7 +731,7 @@
   "creature_hurt_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:creature_hurt_stalker",
         "volume": 0.72
       }
     ]
@@ -739,7 +739,7 @@
   "creature_death_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_stalker",
         "volume": 0.86
       }
     ]
@@ -747,7 +747,7 @@
   "creature_ambient_observer": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_observer",
         "volume": 0.28
       }
     ]
@@ -755,7 +755,7 @@
   "creature_move_observer": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_observer",
         "volume": 0.56
       }
     ]
@@ -763,7 +763,7 @@
   "creature_attack_observer": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_observer",
         "volume": 0.92
       }
     ]
@@ -771,7 +771,7 @@
   "creature_hurt_observer": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_observer",
         "volume": 0.72
       }
     ]
@@ -779,7 +779,7 @@
   "creature_death_observer": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_observer",
         "volume": 0.86
       }
     ]
@@ -787,7 +787,7 @@
   "creature_ambient_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_hunter",
         "volume": 0.28
       }
     ]
@@ -795,7 +795,7 @@
   "creature_move_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_hunter",
         "volume": 0.56
       }
     ]
@@ -803,7 +803,7 @@
   "creature_attack_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_hunter",
         "volume": 0.92
       }
     ]
@@ -811,7 +811,7 @@
   "creature_hurt_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_hunter",
         "volume": 0.72
       }
     ]
@@ -819,7 +819,7 @@
   "creature_death_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_hunter",
         "volume": 0.86
       }
     ]
@@ -827,7 +827,7 @@
   "creature_ambient_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_burrower",
         "volume": 0.28
       }
     ]
@@ -835,7 +835,7 @@
   "creature_move_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_burrower",
         "volume": 0.56
       }
     ]
@@ -843,7 +843,7 @@
   "creature_attack_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_burrower",
         "volume": 0.92
       }
     ]
@@ -851,7 +851,7 @@
   "creature_hurt_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_burrower",
         "volume": 0.72
       }
     ]
@@ -859,7 +859,7 @@
   "creature_death_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_burrower",
         "volume": 0.86
       }
     ]
@@ -867,7 +867,7 @@
   "creature_ambient_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_mimic",
         "volume": 0.28
       }
     ]
@@ -875,7 +875,7 @@
   "creature_move_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_mimic",
         "volume": 0.56
       }
     ]
@@ -883,7 +883,7 @@
   "creature_attack_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_mimic",
         "volume": 0.92
       }
     ]
@@ -891,7 +891,7 @@
   "creature_hurt_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_mimic",
         "volume": 0.72
       }
     ]
@@ -899,7 +899,7 @@
   "creature_death_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_mimic",
         "volume": 0.86
       }
     ]
@@ -907,7 +907,7 @@
   "creature_ambient_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_stillborn_statue",
         "volume": 0.28
       }
     ]
@@ -915,7 +915,7 @@
   "creature_move_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_stillborn_statue",
         "volume": 0.56
       }
     ]
@@ -923,7 +923,7 @@
   "creature_attack_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_stillborn_statue",
         "volume": 0.92
       }
     ]
@@ -931,7 +931,7 @@
   "creature_hurt_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_stillborn_statue",
         "volume": 0.72
       }
     ]
@@ -939,7 +939,7 @@
   "creature_death_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_stillborn_statue",
         "volume": 0.86
       }
     ]
@@ -947,7 +947,7 @@
   "creature_ambient_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_agitated_one",
         "volume": 0.28
       }
     ]
@@ -955,7 +955,7 @@
   "creature_move_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_agitated_one",
         "volume": 0.56
       }
     ]
@@ -963,7 +963,7 @@
   "creature_attack_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_agitated_one",
         "volume": 0.92
       }
     ]
@@ -971,7 +971,7 @@
   "creature_hurt_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_agitated_one",
         "volume": 0.72
       }
     ]
@@ -979,7 +979,7 @@
   "creature_death_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_agitated_one",
         "volume": 0.86
       }
     ]
@@ -987,7 +987,7 @@
   "creature_ambient_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_lurker",
         "volume": 0.28
       }
     ]
@@ -995,7 +995,7 @@
   "creature_move_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_lurker",
         "volume": 0.56
       }
     ]
@@ -1003,7 +1003,7 @@
   "creature_attack_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_lurker",
         "volume": 0.92
       }
     ]
@@ -1011,7 +1011,7 @@
   "creature_hurt_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_lurker",
         "volume": 0.72
       }
     ]
@@ -1019,7 +1019,7 @@
   "creature_death_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_lurker",
         "volume": 0.86
       }
     ]
@@ -1027,7 +1027,7 @@
   "creature_ambient_howler": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_howler",
         "volume": 0.28
       }
     ]
@@ -1035,7 +1035,7 @@
   "creature_move_howler": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_howler",
         "volume": 0.56
       }
     ]
@@ -1043,7 +1043,7 @@
   "creature_attack_howler": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_howler",
         "volume": 0.92
       }
     ]
@@ -1051,7 +1051,7 @@
   "creature_hurt_howler": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_howler",
         "volume": 0.72
       }
     ]
@@ -1059,7 +1059,7 @@
   "creature_death_howler": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_howler",
         "volume": 0.86
       }
     ]
@@ -1067,7 +1067,7 @@
   "creature_ambient_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_dredge",
         "volume": 0.28
       }
     ]
@@ -1075,7 +1075,7 @@
   "creature_move_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_dredge",
         "volume": 0.56
       }
     ]
@@ -1083,7 +1083,7 @@
   "creature_attack_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_dredge",
         "volume": 0.92
       }
     ]
@@ -1091,7 +1091,7 @@
   "creature_hurt_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_dredge",
         "volume": 0.72
       }
     ]
@@ -1099,7 +1099,7 @@
   "creature_death_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_dredge",
         "volume": 0.86
       }
     ]
@@ -1107,7 +1107,7 @@
   "creature_ambient_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_pilgrim",
         "volume": 0.28
       }
     ]
@@ -1115,7 +1115,7 @@
   "creature_move_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_pilgrim",
         "volume": 0.56
       }
     ]
@@ -1123,7 +1123,7 @@
   "creature_attack_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_pilgrim",
         "volume": 0.92
       }
     ]
@@ -1131,7 +1131,7 @@
   "creature_hurt_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_pilgrim",
         "volume": 0.72
       }
     ]
@@ -1139,7 +1139,7 @@
   "creature_death_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_pilgrim",
         "volume": 0.86
       }
     ]
@@ -1147,7 +1147,7 @@
   "creature_ambient_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_ceiling_dweller",
         "volume": 0.28
       }
     ]
@@ -1155,7 +1155,7 @@
   "creature_move_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_ceiling_dweller",
         "volume": 0.56
       }
     ]
@@ -1163,7 +1163,7 @@
   "creature_attack_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_ceiling_dweller",
         "volume": 0.92
       }
     ]
@@ -1171,7 +1171,7 @@
   "creature_hurt_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_ceiling_dweller",
         "volume": 0.72
       }
     ]
@@ -1179,7 +1179,7 @@
   "creature_death_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_ceiling_dweller",
         "volume": 0.86
       }
     ]
@@ -1187,7 +1187,7 @@
   "creature_ambient_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_colossus",
         "volume": 0.28
       }
     ]
@@ -1195,7 +1195,7 @@
   "creature_move_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_colossus",
         "volume": 0.56
       }
     ]
@@ -1203,7 +1203,7 @@
   "creature_attack_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_colossus",
         "volume": 0.92
       }
     ]
@@ -1211,7 +1211,7 @@
   "creature_hurt_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_colossus",
         "volume": 0.72
       }
     ]
@@ -1219,7 +1219,7 @@
   "creature_death_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_colossus",
         "volume": 0.86
       }
     ]
@@ -1227,7 +1227,7 @@
   "creature_ambient_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_ambient_nightmare_watcher",
         "volume": 0.28
       }
     ]
@@ -1235,7 +1235,7 @@
   "creature_move_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_move_nightmare_watcher",
         "volume": 0.56
       }
     ]
@@ -1243,7 +1243,7 @@
   "creature_attack_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_attack_nightmare_watcher",
         "volume": 0.92
       }
     ]
@@ -1251,7 +1251,7 @@
   "creature_hurt_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_hurt_nightmare_watcher",
         "volume": 0.72
       }
     ]
@@ -1259,7 +1259,7 @@
   "creature_death_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_nightmare_watcher",
         "volume": 0.86
       }
     ]
@@ -1267,7 +1267,7 @@
   "creature_ambient_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_nightmare_hound",
         "volume": 0.28
       }
     ]
@@ -1275,7 +1275,7 @@
   "creature_move_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_nightmare_hound",
         "volume": 0.56
       }
     ]
@@ -1283,7 +1283,7 @@
   "creature_attack_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_nightmare_hound",
         "volume": 0.92
       }
     ]
@@ -1291,7 +1291,7 @@
   "creature_hurt_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_nightmare_hound",
         "volume": 0.72
       }
     ]
@@ -1299,7 +1299,7 @@
   "creature_death_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_nightmare_hound",
         "volume": 0.86
       }
     ]
@@ -1307,7 +1307,7 @@
   "creature_ambient_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_nightmare_wardened",
         "volume": 0.28
       }
     ]
@@ -1315,7 +1315,7 @@
   "creature_move_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_nightmare_wardened",
         "volume": 0.56
       }
     ]
@@ -1323,7 +1323,7 @@
   "creature_attack_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_nightmare_wardened",
         "volume": 0.92
       }
     ]
@@ -1331,7 +1331,7 @@
   "creature_hurt_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_nightmare_wardened",
         "volume": 0.72
       }
     ]
@@ -1339,7 +1339,7 @@
   "creature_death_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_nightmare_wardened",
         "volume": 0.86
       }
     ]
@@ -1347,7 +1347,7 @@
   "creature_ambient_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_nightmare_false_survivor",
         "volume": 0.28
       }
     ]
@@ -1355,7 +1355,7 @@
   "creature_move_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_nightmare_false_survivor",
         "volume": 0.56
       }
     ]
@@ -1363,7 +1363,7 @@
   "creature_attack_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_nightmare_false_survivor",
         "volume": 0.92
       }
     ]
@@ -1371,7 +1371,7 @@
   "creature_hurt_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_nightmare_false_survivor",
         "volume": 0.72
       }
     ]
@@ -1379,7 +1379,7 @@
   "creature_death_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_nightmare_false_survivor",
         "volume": 0.86
       }
     ]
@@ -1387,7 +1387,7 @@
   "creature_ambient_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_ambient_nightmare_unbound",
         "volume": 0.28
       }
     ]
@@ -1395,7 +1395,7 @@
   "creature_move_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_move_nightmare_unbound",
         "volume": 0.56
       }
     ]
@@ -1403,7 +1403,7 @@
   "creature_attack_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_attack_nightmare_unbound",
         "volume": 0.92
       }
     ]
@@ -1411,7 +1411,7 @@
   "creature_hurt_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:burrower_rise",
+        "name": "theoutlands:creature_hurt_nightmare_unbound",
         "volume": 0.72
       }
     ]
@@ -1419,7 +1419,7 @@
   "creature_death_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_death_nightmare_unbound",
         "volume": 0.86
       }
     ]
@@ -1427,7 +1427,7 @@
   "creature_secondary_null": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_null",
         "volume": 0.42
       }
     ]
@@ -1435,7 +1435,7 @@
   "creature_secondary_fear": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_fear",
         "volume": 0.42
       }
     ]
@@ -1443,7 +1443,7 @@
   "creature_secondary_death": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_secondary_death",
         "volume": 0.42
       }
     ]
@@ -1451,7 +1451,7 @@
   "creature_secondary_almighty": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_almighty",
         "volume": 0.42
       }
     ]
@@ -1459,7 +1459,7 @@
   "creature_secondary_null_apostle": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_null_apostle",
         "volume": 0.42
       }
     ]
@@ -1467,7 +1467,7 @@
   "creature_secondary_cave_jar": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_cave_jar",
         "volume": 0.42
       }
     ]
@@ -1475,7 +1475,7 @@
   "creature_secondary_stalker": {
     "sounds": [
       {
-        "name": "theoutlands:hunter_stalk",
+        "name": "theoutlands:creature_secondary_stalker",
         "volume": 0.42
       }
     ]
@@ -1483,7 +1483,7 @@
   "creature_secondary_observer": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_observer",
         "volume": 0.42
       }
     ]
@@ -1491,7 +1491,7 @@
   "creature_secondary_hunter": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_hunter",
         "volume": 0.42
       }
     ]
@@ -1499,7 +1499,7 @@
   "creature_secondary_burrower": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_burrower",
         "volume": 0.42
       }
     ]
@@ -1507,7 +1507,7 @@
   "creature_secondary_mimic": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_mimic",
         "volume": 0.42
       }
     ]
@@ -1515,7 +1515,7 @@
   "creature_secondary_stillborn_statue": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_stillborn_statue",
         "volume": 0.42
       }
     ]
@@ -1523,7 +1523,7 @@
   "creature_secondary_agitated_one": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_agitated_one",
         "volume": 0.42
       }
     ]
@@ -1531,7 +1531,7 @@
   "creature_secondary_lurker": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_lurker",
         "volume": 0.42
       }
     ]
@@ -1539,7 +1539,7 @@
   "creature_secondary_howler": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_howler",
         "volume": 0.42
       }
     ]
@@ -1547,7 +1547,7 @@
   "creature_secondary_dredge": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_dredge",
         "volume": 0.42
       }
     ]
@@ -1555,7 +1555,7 @@
   "creature_secondary_pilgrim": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_pilgrim",
         "volume": 0.42
       }
     ]
@@ -1563,7 +1563,7 @@
   "creature_secondary_ceiling_dweller": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_ceiling_dweller",
         "volume": 0.42
       }
     ]
@@ -1571,7 +1571,7 @@
   "creature_secondary_colossus": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_colossus",
         "volume": 0.42
       }
     ]
@@ -1579,7 +1579,7 @@
   "creature_secondary_nightmare_watcher": {
     "sounds": [
       {
-        "name": "theoutlands:null_presence",
+        "name": "theoutlands:creature_secondary_nightmare_watcher",
         "volume": 0.42
       }
     ]
@@ -1587,7 +1587,7 @@
   "creature_secondary_nightmare_hound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_nightmare_hound",
         "volume": 0.42
       }
     ]
@@ -1595,7 +1595,7 @@
   "creature_secondary_nightmare_wardened": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_nightmare_wardened",
         "volume": 0.42
       }
     ]
@@ -1603,7 +1603,7 @@
   "creature_secondary_nightmare_false_survivor": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_nightmare_false_survivor",
         "volume": 0.42
       }
     ]
@@ -1611,7 +1611,7 @@
   "creature_secondary_nightmare_unbound": {
     "sounds": [
       {
-        "name": "theoutlands:mimic_reveal",
+        "name": "theoutlands:creature_secondary_nightmare_unbound",
         "volume": 0.42
       }
     ]
