@@ -79,6 +79,7 @@ rosters = {
         r"CREATURE_AUDIO_IDS\s*=\s*List\.of\((.*?)\);", sound_source, re.S
     ).group(1))),
     "family proportions": block_keys(anatomy_source, "FAMILY"),
+    "family scale standards": block_keys(anatomy_source, "FAMILY_SCALE"),
     "motion profiles": block_keys(anatomy_source, "MOTION"),
 }
 
