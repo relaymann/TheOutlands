@@ -16,6 +16,7 @@ FAMILY = {
  "nightmare_watcher":"eldritch","nightmare_hound":"predator","nightmare_wardened":"heavy",
  "nightmare_false_survivor":"humanoid","nightmare_unbound":"eldritch"
 }
+FAMILY_SCALE = {"humanoid":1.0,"predator":1.12,"arthropod":1.08,"heavy":1.24,"eldritch":0.92}
 def part(n, parent, pivot, cubes):
     return {"name":n,"parent":parent,"pivot":pivot,"cubes":cubes}
 def cube(o,s,uv=(0,48)):
@@ -364,7 +365,6 @@ def sculpt(e, rig):
     width = body[3]-body[0]
     height = body[4]-body[1]
     depth = body[5]-body[2]
-    scale = {"humanoid":1.0,"predator":1.12,"arthropod":1.08,"heavy":1.24,"eldritch":0.92}[family]
     center = (body[0]+body[3])/2
     front = body[2]
     rear = body[5]
@@ -374,16 +374,6 @@ def sculpt(e, rig):
         overlay("abdominal_keel","body",(center-width*.28,body[1]+height*.48,front-.48,center+width*.28,body[1]+height*.94,front+.08),(0,40)),
         overlay("dorsal_plate","body",(center-width*.36,body[1]+height*.20,rear-.08,center+width*.36,body[1]+height*.76,rear+.58),(28,40))
     ]
-    for feature in additions:
-        for geometry in feature.get("cubes", []):
-            origin = geometry["origin"]
-            size = geometry["size"]
-            center_x = origin[0] + size[0] * 0.5
-            center_z = origin[2] + size[2] * 0.5
-            size[0] = round(size[0] * scale, 4)
-            size[2] = round(size[2] * scale, 4)
-            origin[0] = round(center_x - size[0] * 0.5, 4)
-            origin[2] = round(center_z - size[2] * 0.5, 4)
     for side, arm_name in (("l","left_arm"),("r","right_arm")):
         x0,y0,z0,x1,y1,z1 = bounds(arm_name)
         w=x1-x0
@@ -670,6 +660,15 @@ def main():
         data=json.loads(src.read_text(encoding="utf-8"))
         rig=data["minecraft:geometry"][0]
         additions=anatomy(e)+sculpt(e,rig)
+        scale=FAMILY_SCALE[FAMILY[e]]
+        for feature in additions:
+            pivot=feature.get("pivot",[0,0,0])
+            for geometry in feature.get("cubes",[]):
+                origin=geometry["origin"]
+                size=geometry["size"]
+                for axis in (0,2):
+                    origin[axis]=round(pivot[axis]+(origin[axis]-pivot[axis])*scale,4)
+                    size[axis]=round(size[axis]*scale,4)
         names={b["name"] for b in rig["bones"]}
         rig["bones"].extend(b for b in additions if b["name"] not in names)
         reflect_rig(rig)
