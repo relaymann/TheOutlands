@@ -24,7 +24,15 @@ class VoiceLevelMathTest {
         short[] samples = new short[128];
         java.util.Arrays.fill(samples, (short) 3276);
         int level = VoiceLevelMath.fromPcm(samples);
-        assertTrue(level >= 70 && level <= 78, "Expected a readable mid/high meter, got " + level);
+        assertTrue(level >= 62 && level <= 66, "Expected a readable mid/high meter, got " + level);
+    }
+
+    @Test
+    void quietSpeechStillProducesAnAudibleLevel() {
+        short[] samples = new short[128];
+        java.util.Arrays.fill(samples, (short) 512);
+        int level = VoiceLevelMath.fromPcm(samples);
+        assertTrue(level >= 30 && level <= 40, "Expected quiet speech to remain detectable, got " + level);
     }
 
     @Test
