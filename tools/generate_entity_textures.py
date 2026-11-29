@@ -55,6 +55,58 @@ def rect(pixels, x0, y0, x1, y1, color):
     for y in range(max(0,y0), min(len(pixels),y1+1)):
         for x in range(max(0,x0), min(len(pixels[0]),x1+1)): pixels[y][x] = color
 
+def surface_finish(pixels, name, palette, index):
+    width = len(pixels[0])
+    height = len(pixels)
+    family = {
+        "null":"eldritch","fear":"eldritch","death":"humanoid","almighty":"heavy",
+        "null_apostle":"eldritch","cave_jar":"arthropod","stalker":"humanoid",
+        "observer":"eldritch","hunter":"predator","burrower":"arthropod",
+        "mimic":"humanoid","stillborn_statue":"heavy","agitated_one":"humanoid",
+        "lurker":"predator","howler":"predator","dredge":"predator","pilgrim":"humanoid",
+        "ceiling_dweller":"arthropod","colossus":"heavy","nightmare_watcher":"eldritch",
+        "nightmare_hound":"predator","nightmare_wardened":"heavy",
+        "nightmare_false_survivor":"humanoid","nightmare_unbound":"eldritch"
+    }[name]
+    rng = random.Random(20261120 + index * 977)
+    count = max(30, width * height // 150)
+    for detail in range(count):
+        x = rng.randrange(18, width - 2)
+        y = rng.randrange(18, height - 2)
+        length = rng.randrange(2, 7 if family in ("arthropod", "heavy") else 5)
+        shade = rng.choice((1, 2, 2, 3))
+        color = palette[shade]
+        shadow = palette[max(0, shade - 1)]
+        if family == "arthropod":
+            direction = rng.choice(((length, 0), (length, 1), (-length, 1)))
+            line(pixels, x, y, x + direction[0], y + direction[1], shadow)
+            line(pixels, x, y + 1, x + direction[0], y + direction[1] + 1, color)
+        elif family == "predator":
+            drift = rng.choice((-1, 0, 1))
+            line(pixels, x, y, x + drift, y + length, shadow)
+            if detail % 3 == 0:
+                line(pixels, x + 1, y, x + drift + 1, y + length - 1, color)
+        elif family == "heavy":
+            drift = rng.choice((-2, -1, 1, 2))
+            line(pixels, x, y, x + drift, y + length, shadow)
+            line(pixels, x + drift, y + length, x + drift + rng.choice((-1, 1)), y + length + 1, color)
+        elif family == "eldritch":
+            drift = rng.choice((-2, -1, 1, 2))
+            mid = max(1, length // 2)
+            line(pixels, x, y, x + drift, y + mid, shadow)
+            line(pixels, x + drift, y + mid, x - drift // 2, y + length, color)
+        else:
+            drift = rng.choice((-2, -1, 1, 2))
+            line(pixels, x, y, x + drift, y + length, shadow)
+            if detail % 2 == 0:
+                pixels[y][x] = color
+    for _ in range(max(12, width // 2)):
+        x = rng.randrange(18, width)
+        y = rng.randrange(18, height)
+        if (x + y + index) % 4 == 0:
+            pixels[y][x] = palette[3]
+
+
 def generate(name, palette, index):
     rng = random.Random(20261120 + index*173)
     width, height = (128, 128) if name == "colossus" else (64, 128) if name == "pilgrim" else (64, 64)
@@ -440,6 +492,7 @@ def generate(name, palette, index):
             if lx < width and ly < height and (lx + ly + index) % 3 == 0:
                 pixels[ly][lx] = palette[3]
 
+    surface_finish(pixels, name, palette, index)
     target_dir = os.path.join(OUT, "nightmare") if name.startswith("nightmare_") else OUT
     os.makedirs(target_dir, exist_ok=True)
     filename = name.removeprefix("nightmare_") if name.startswith("nightmare_") else name
