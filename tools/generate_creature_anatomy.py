@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import math
 from pathlib import Path
 
 SRC = Path("src/main/resources/assets/theoutlands")
@@ -389,6 +390,40 @@ def sculpt(e, rig):
         additions.append(overlay("thigh_"+side,leg_name,(x0-w*.15,y0+h*.04,z0-d*.12,x1+w*.15,y0+h*.49,z1+d*.12),(0,56)))
         additions.append(overlay("shin_"+side,leg_name,(x0-w*.10,y0+h*.49,z0-d*.10,x1+w*.10,y0+h*.88,z1+d*.10),(28,40)))
         additions.append(overlay("talon_boot_"+side,leg_name,(x0-w*.18,y0+h*.82,z0-1.0,x1+w*.18,y1,z1+.2),(44,40)))
+    rib_y0 = body[1] + height * .24
+    rib_y1 = body[1] + height * .78
+    additions.extend([
+        overlay("lateral_rib_shell_l","body",(center-width*.49,rib_y0,front-.34,center-width*.24,rib_y1,rear+.12),(0,40)),
+        overlay("lateral_rib_shell_r","body",(center+width*.24,rib_y0,front-.34,center+width*.49,rib_y1,rear+.12),(16,40)),
+        overlay("sternum_keel","body",(center-width*.13,body[1]+height*.18,front-.9,center+width*.13,body[1]+height*.84,front-.34),(32,40)),
+        overlay("dorsal_lumbar_shell","body",(center-width*.25,body[1]+height*.34,rear-.28,center+width*.25,body[1]+height*.82,rear+.32),(48,40)),
+        overlay("pelvic_front_shell","body",(center-width*.32,body[1]+height*.72,front-.68,center+width*.32,body[1]+height*.96,front+.12),(0,48))
+    ])
+    for side, arm_name in (("l","left_arm"),("r","right_arm")):
+        x0,y0,z0,x1,y1,z1 = bounds(arm_name)
+        arm_width = x1-x0
+        arm_height = y1-y0
+        arm_depth = z1-z0
+        elbow_y = y0 + arm_height * .58
+        wrist_y = y0 + arm_height * .88
+        elbow_half = max(.38, arm_height * .075) * scale
+        wrist_half = max(.3, arm_height * .06) * scale
+        additions.append(overlay("elbow_joint_"+side,arm_name,
+            (x0-arm_width*.12,elbow_y-elbow_half,z0-arm_depth*.14,
+             x1+arm_width*.12,elbow_y+elbow_half,z1+arm_depth*.14),(16,48)))
+        additions.append(overlay("wrist_armor_"+side,arm_name,
+            (x0-arm_width*.16,wrist_y-wrist_half,z0-arm_depth*.18,
+             x1+arm_width*.16,min(y1,wrist_y+wrist_half),z1+arm_depth*.18),(32,48)))
+    for side, leg_name in (("l","left_leg"),("r","right_leg")):
+        x0,y0,z0,x1,y1,z1 = bounds(leg_name)
+        leg_width = x1-x0
+        leg_height = y1-y0
+        leg_depth = z1-z0
+        knee_y = y0 + leg_height * .4
+        knee_half = max(.35, leg_height * .085) * scale
+        additions.append(overlay("knee_armor_"+side,leg_name,
+            (x0-leg_width*.14,knee_y-knee_half,z0-leg_depth*.18,
+             x1+leg_width*.14,knee_y+knee_half,z1+leg_depth*.18),(48,48)))
     hx0,hy0,hz0,hx1,hy1,hz1=head
     hw=hx1-hx0
     hh=hy1-hy0
@@ -470,10 +505,12 @@ MOTION = {
     "nightmare_unbound": (29, -8, 30, 58, 26, 40, 96, 1.2)
 }
 
-def enhance_motion(entity, action, clip, additions):
+def enhance_motion(entity, action, clip, additions, rig_bones):
     stride, lean, twist, arm, leg, head, jaw, bob = MOTION[entity]
     duration = float(clip.get("animation_length", 1.0))
     bones = clip.setdefault("bones", {})
+    profile_seed = sum(ord(char) for char in entity) % 13
+    phase_offset = profile_seed * 0.11
     if action == "idle":
         ratios = (0.0, 0.14, 0.32, 0.49, 0.68, 0.86, 1.0)
         body_pitch = (0, -lean*.12, lean*.08, lean*.2, -lean*.08, lean*.1, 0)
@@ -492,8 +529,9 @@ def enhance_motion(entity, action, clip, additions):
         s = stride * pace
         a = arm * pace
         l = leg * pace
-        gait = (-1, -.35, 1, .28, -1, .45, -1)
-        bounce = (0, .65, .1, 1, 0, .55, 0)
+        gait_phase = profile_seed * (math.pi / 39.0)
+        gait = tuple(math.sin(2.0 * math.pi * i / 6.0 + gait_phase) for i in range(7))
+        bounce = tuple(.5 - .5 * math.cos(4.0 * math.pi * i / 6.0 + gait_phase*.5) for i in range(7))
         body_pitch = tuple(lean*pace + v*7.0*pace for v in (0.12, -.08, .1, -.12, .12, -.04, .12))
         body_roll = tuple(twist*v*.48 for v in gait)
         body_pos = tuple((0, -bob*v*(1.25 if action == "sprint" else .72), 0) for v in bounce)
@@ -562,12 +600,50 @@ def enhance_motion(entity, action, clip, additions):
     write("right_leg", "rotation", tuple((right_leg[i], 0, 0) for i in range(len(ratios))))
     write("jaw", "rotation", tuple((jaw_track[i], 0, 0) for i in range(len(ratios))))
     write("spine", "rotation", tuple((body_pitch[i]*.58, 0, body_roll[i]*.7) for i in range(len(ratios))))
-    if "tail" in bones:
+    if "tail" in rig_bones:
         tail_amp = stride*.72 if action in ("walk","sprint") else twist*1.5
         tail = tuple((tail_amp*v, 0, tail_amp*.18*((i%2)*2-1)) for i, v in enumerate((-0.15,.4,-.2,.65,-.4,.25,-.15)))
         write("tail", "rotation", tail)
 
     profile_seed = sum(ord(char) for char in entity) % 13
+    for index, name in enumerate(sorted(n for n in rig_bones if n.startswith("extra_leg_"))):
+        phase = phase_offset + index * math.pi * .5
+        if action == "idle":
+            cycle = tuple(math.sin(2.0*math.pi*i/6.0+phase) for i in range(7))
+            amplitude = 3.5 + (index % 2) * 1.2
+            lift = tuple(max(0.0, math.cos(2.0*math.pi*i/6.0+phase))*.06 for i in range(7))
+        elif action in ("walk","sprint"):
+            cycle = tuple(math.sin(2.0*math.pi*i/6.0+phase) for i in range(7))
+            amplitude = (22.0 if action == "walk" else 34.0) * (1.0 + index*.035)
+            lift = tuple(max(0.0, math.cos(2.0*math.pi*i/6.0+phase))*(.18 if action == "walk" else .28) for i in range(7))
+        elif action == "attack":
+            cycle = (0.0,.18,1.0,-.48,-.22,.06,0.0)
+            amplitude = 24.0 + index*1.5
+            lift = (0.0,.04,.18,.28,.12,.02,0.0)
+        else:
+            cycle = (0.0,.08,.28,.72,.96,1.0,1.0)
+            amplitude = 18.0 + index
+            lift = (0.0,.02,.04,.1,.14,.16,.16)
+        write(name, "rotation", tuple((amplitude*cycle[i], 0, amplitude*.22*math.sin(phase+i*.8)) for i in range(7)))
+        write(name, "position", tuple((0, lift[i], amplitude*.002*cycle[i]) for i in range(7)))
+    for index, name in enumerate(("left_tendril","right_tendril")):
+        if name not in rig_bones:
+            continue
+        side = -1.0 if index == 0 else 1.0
+        if action == "idle":
+            wave = tuple(math.sin(2.0*math.pi*i/6.0+phase_offset+side*.7) for i in range(7))
+            amplitude = 5.5
+        elif action in ("walk","sprint"):
+            wave = tuple(math.sin(2.0*math.pi*i/6.0+phase_offset+side*.7) for i in range(7))
+            amplitude = 11.0 if action == "walk" else 18.0
+        elif action == "attack":
+            wave = (0.0,-.25,-1.0,.72,.3,-.08,0.0)
+            amplitude = 28.0
+        else:
+            wave = (0.0,.12,.42,.9,1.0,1.0,1.0)
+            amplitude = 22.0
+        write(name, "rotation", tuple((wave[i]*amplitude, side*wave[i]*3.5, side*amplitude*.16) for i in range(7)))
+        write(name, "position", tuple((0,wave[i]*.035,side*wave[i]*.02) for i in range(7)))
     for part in additions:
         name = part["name"]
         local = name.lower()
@@ -638,8 +714,73 @@ def reflect_animations(animations):
                     for key,value in list(track.items()):
                         track[key] = transform(value,channel)
 
+def enhance_shared_motion(animations, additions_by_entity):
+    looping = {"idle","walk","sprint","crawl","crawl_sprint","heavy_walk","hover","stalk_idle","watch_idle","statue_idle","stalk"}
+    striking = {"attack","scream","lunge","pounce","reveal","drop","ground_slam","attack_bite","attack_heavy","attack_sweep"}
+    descending = {"burrow","emerge"}
+    for clip_name, clip in animations.items():
+        if any(clip_name.endswith("_"+entity) for entity in IDS):
+            continue
+        action = clip_name.rsplit(".",1)[-1]
+        duration = float(clip.get("animation_length",1))
+        if duration <= 0:
+            continue
+        middle = round(duration*(.38 if action in striking else .62 if action.startswith("death") else .5),3)
+        tracks = clip.setdefault("bones",{})
+        for entity in IDS:
+            seed = sum(ord(char) for char in entity) % 13
+            stride, lean, twist, arm, leg, head, jaw, bob = MOTION[entity]
+            phase = seed*.19
+            for part in additions_by_entity[entity]:
+                bone_name = part["name"]
+                local = bone_name.lower()
+                weight = .34 if any(token in local for token in ("shell","plate","armor","keel","ridge")) else 1.0
+                if any(token in local for token in ("tendril","cord","cable","tail","hook","claw","feeler")):
+                    weight *= 1.65
+                if any(token in local for token in ("eye","optic","lens")):
+                    weight *= 1.2
+                amplitude = max(.8,twist*.22)*weight
+                side = -1.0 if (seed+len(local)) % 2 else 1.0
+                if action in looping:
+                    if action in ("walk","sprint","crawl","crawl_sprint","heavy_walk"):
+                        speed = 1.0 if action in ("walk","heavy_walk") else 1.45 if action in ("sprint","crawl_sprint") else .82
+                        amount = amplitude*speed
+                        values = ((-amount*math.sin(phase),0,side*amount*.16),
+                                  (amount*math.sin(phase+.95),0,-side*amount*.16),
+                                  (-amount*math.sin(phase),0,side*amount*.16))
+                        positions = ((0,0,0),(0,abs(amount)*.006,0),(0,0,0))
+                    elif action == "hover":
+                        values = ((amplitude*.42,0,side*amplitude*.2),(-amplitude*.42,0,-side*amplitude*.2),(amplitude*.42,0,side*amplitude*.2))
+                        positions = ((0,0,0),(0,.08,0),(0,0,0))
+                    else:
+                        sway = amplitude*(.18 if action in ("watch_idle","statue_idle") else .42)
+                        values = ((sway*math.sin(phase),0,side*sway*.2),
+                                  (-sway*math.sin(phase),side*sway*.18,-side*sway*.2),
+                                  (sway*math.sin(phase),0,side*sway*.2))
+                        positions = ((0,0,0),(0,.035,0),(0,0,0))
+                elif action in striking:
+                    strike = amplitude*(1.45 if action in ("ground_slam","drop","attack_heavy") else 1.0)
+                    values = ((0,0,0),(side*strike*.7,-side*strike*.32,side*strike),(side*strike*.12,0,-side*strike*.18))
+                    impact = -.24 if action in ("ground_slam","drop") else -.08
+                    positions = ((0,0,0),(0,impact,0),(0,.025,0))
+                elif action in descending:
+                    direction = -1.0 if action == "burrow" else 1.0
+                    values = ((0,0,0),(direction*amplitude*.45,side*amplitude*.18,0),(direction*amplitude*.8,side*amplitude*.28,0))
+                    positions = ((0,0,0),(0,-direction*.14,0),(0,-direction*.28,0))
+                elif action.startswith("death"):
+                    values = ((0,0,0),(amplitude*.6,side*amplitude*.25,0),(amplitude*1.35,side*amplitude*.55,side*amplitude*.18))
+                    positions = ((0,0,0),(0,-.1,0),(0,-.28,0))
+                else:
+                    values = ((0,0,0),(side*amplitude*.5,0,amplitude*.25),(0,0,0))
+                    positions = ((0,0,0),(0,.03,0),(0,0,0))
+                keys = {"0.0":[round(v,3) for v in values[0]],str(middle):[round(v,3) for v in values[1]],str(duration):[round(v,3) for v in values[2]]}
+                position_keys = {"0.0":[round(v,3) for v in positions[0]],str(middle):[round(v,3) for v in positions[1]],str(duration):[round(v,3) for v in positions[2]]}
+                tracks[bone_name] = {"rotation":keys,"position":position_keys}
+
+
 def main():
     additions_by_entity={}
+    rig_bones_by_entity={}
     for e in IDS:
         src=SRC/"geo/entity"/(e+".geo.json")
         data=json.loads(src.read_text(encoding="utf-8"))
@@ -651,6 +792,7 @@ def main():
         dest=OUT/"geo/entity"/src.name; dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
         additions_by_entity[e]=additions
+        rig_bones_by_entity[e]=names
     src=SRC/"animations/entity/outlands_monster.animation.json"
     anim=json.loads(src.read_text(encoding="utf-8"))["animations"]
     for e in IDS:
@@ -705,7 +847,8 @@ def main():
                 elif e=="nightmare_wardened" and action=="attack":
                     vals=([0,0,0],[-amp*.5,0,amp*.8],[amp*.9,0,-amp*.3])
                 clip.setdefault("bones",{})[b["name"]]={"rotation":{"0.0":vals[0],str(mid):vals[1],str(duration):vals[2]}}
-            enhance_motion(e, action, clip, additions_by_entity[e])
+            enhance_motion(e, action, clip, additions_by_entity[e], rig_bones_by_entity[e])
+    enhance_shared_motion(anim, additions_by_entity)
     reflect_animations(anim)
     dest=OUT/"animations/entity/outlands_monster.animation.json"
     dest.parent.mkdir(parents=True,exist_ok=True)

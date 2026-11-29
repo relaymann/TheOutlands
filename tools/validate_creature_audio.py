@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import ast
 import json
 from pathlib import Path
 
@@ -15,6 +16,18 @@ def main():
     registry = (ROOT / "src/main/java/com/relaymann/theoutlands/sound/OutlandsSounds.java").read_text(encoding="utf-8")
     entity = (ROOT / "src/main/java/com/relaymann/theoutlands/entity/OutlandsGeoMonster.java").read_text(encoding="utf-8")
     generator = (ROOT / "tools/generate_entity_audio.py").read_text(encoding="utf-8")
+    syntax = ast.parse(generator)
+    profile_node = next(node.value for node in syntax.body
+                        if isinstance(node, ast.Assign)
+                        and any(isinstance(target, ast.Name) and target.id == "CREATURE_AUDIO_PROFILES"
+                                for target in node.targets))
+    profiles = ast.literal_eval(profile_node)
+    assert set(profiles) == set(IDS), "Creature sound profiles do not cover the full roster"
+    assert len(set(profiles.values())) == len(IDS), "Creature sound profiles are not individually distinct"
+    for creature, profile in profiles.items():
+        assert len(profile) == 7, f"Creature sound profile is incomplete: {creature}"
+        assert profile[0] > 0 and profile[4] > 0, f"Invalid sound frequencies: {creature}"
+        assert 0.0 <= profile[5] <= 1.0 and 0.0 <= profile[6] <= 1.0, f"Invalid material layer: {creature}"
     for layer in LAYERS:
         assert f'registerCreatureLayer("{layer}")' in registry, f"Missing sound registration layer: {layer}"
         assert 'creature_layer(creature, "' + layer + '"' in generator, f"Missing audio generator layer: {layer}"

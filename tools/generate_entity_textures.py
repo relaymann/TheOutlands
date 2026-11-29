@@ -62,9 +62,14 @@ def generate(name, palette, index):
     for y in range(height):
         row=[]
         for x in range(width):
-            grain = rng.random()*0.65 + 0.18*math.sin((x+index*3)*0.39) + 0.12*math.cos(y*.31+x*.13)
+            normalized_x = (x - width*.5) / max(1.0, width*.5)
+            normalized_y = y / max(1.0, height-1)
+            grain = rng.random()*.72 + .16*math.sin((x+index*3)*.39) + .12*math.cos(y*.31+x*.13)
+            broad_shading = .42*(1.0-abs(normalized_x)) + .22*math.cos((normalized_y-.46)*math.pi*2.0)
+            surface_ridge = .18*math.sin(x*.23+y*.11+index*.7) + .11*math.cos(x*.09-y*.19+index)
+            material_noise = .16*math.sin((x//2+index)*.7) * math.cos((y//3-index)*.55)
             band = (x//4 + y//8 + index) % 5
-            shade = max(0,min(4,int(grain*3.0)+(1 if band==3 and rng.random()<.25 else 0)))
+            shade = int(max(0,min(4,round(1.35+grain*2.05+broad_shading+surface_ridge+material_noise+(0.45 if band==3 and rng.random()<.22 else 0)))))
             row.append(palette[shade])
         pixels.append(row)
     for _ in range(24):

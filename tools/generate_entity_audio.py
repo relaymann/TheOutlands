@@ -390,33 +390,33 @@ make("nightmare_screech", 1.15, nightmare_screech)
 
 
 CREATURE_AUDIO_PROFILES = {
-    "null": (34, .62, .24, .22),
-    "fear": (52, .54, .18, .31),
-    "death": (29, .48, .16, .28),
-    "almighty": (25, .58, .22, .2),
-    "null_apostle": (41, .66, .2, .26),
-    "cave_jar": (88, .4, .34, .8),
-    "stalker": (46, .78, .32, 1.1),
-    "observer": (190, .3, .22, .42),
-    "hunter": (62, .72, .38, 1.3),
-    "burrower": (37, .66, .42, 2.2),
-    "mimic": (74, .7, .32, .9),
-    "stillborn_statue": (31, .58, .2, .52),
-    "agitated_one": (82, .82, .44, 1.8),
-    "lurker": (43, .68, .3, .48),
-    "howler": (57, .86, .38, 1.65),
-    "dredge": (39, .78, .44, 2.45),
-    "pilgrim": (61, .52, .2, .36),
-    "ceiling_dweller": (96, .76, .42, 2.8),
-    "colossus": (21, .55, .24, .36),
-    "nightmare_watcher": (176, .48, .25, .58),
-    "nightmare_hound": (54, .84, .46, 1.7),
-    "nightmare_wardened": (26, .62, .25, .4),
-    "nightmare_false_survivor": (68, .66, .3, .72),
-    "nightmare_unbound": (32, .9, .48, 1.2)
+    "null": (34, .62, .24, .22, 58, .12, .74),
+    "fear": (52, .54, .18, .31, 145, .04, .88),
+    "death": (29, .48, .16, .28, 43, .46, .26),
+    "almighty": (25, .58, .22, .2, 72, .72, .36),
+    "null_apostle": (41, .66, .2, .26, 210, .24, .64),
+    "cave_jar": (88, .4, .34, .8, 310, .62, .12),
+    "stalker": (46, .78, .32, 1.1, 96, .16, .82),
+    "observer": (190, .3, .22, .42, 960, .92, .24),
+    "hunter": (62, .72, .38, 1.3, 155, .12, .18),
+    "burrower": (37, .66, .42, 2.2, 64, .58, .08),
+    "mimic": (74, .7, .32, .9, 285, .1, .62),
+    "stillborn_statue": (31, .58, .2, .52, 82, .88, .06),
+    "agitated_one": (82, .82, .44, 1.8, 225, .22, .28),
+    "lurker": (43, .68, .3, .48, 104, .08, .78),
+    "howler": (57, .86, .38, 1.65, 176, .14, .4),
+    "dredge": (39, .78, .44, 2.45, 88, .46, .7),
+    "pilgrim": (61, .52, .2, .36, 350, .06, .92),
+    "ceiling_dweller": (96, .76, .42, 2.8, 420, .68, .2),
+    "colossus": (21, .55, .24, .36, 38, .96, .04),
+    "nightmare_watcher": (176, .48, .25, .58, 1150, .52, .58),
+    "nightmare_hound": (54, .84, .46, 1.7, 132, .1, .3),
+    "nightmare_wardened": (26, .62, .25, .4, 54, .84, .12),
+    "nightmare_false_survivor": (68, .66, .3, .72, 390, .18, .72),
+    "nightmare_unbound": (32, .9, .48, 1.2, 70, .38, .88)
 }
 
-def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
+def creature_layer(entity, layer, base, roughness, duration, pulse_rate, formant, metallic, airy):
     low_state = {"lp1": 0.0, "lp2": 0.0}
     mid_state = {"lp1": 0.0, "lp2": 0.0}
     high_state = {"lp1": 0.0, "lp2": 0.0}
@@ -429,10 +429,15 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
         breath = .36 + .64*max(0.0, math.sin(2*math.pi*pulse_rate*t+.38))**2
         phase = 2*math.pi*(base*t + base*.09*t*t/d)
         sub = math.sin(phase + .32*wobble) + .32*math.sin(phase*1.49+.7)
+        formant_phase = 2*math.pi*(formant*t + formant*.035*t*t/d)
+        formant_wave = math.sin(formant_phase+.12*wobble) + .28*math.sin(formant_phase*1.51+.3)
+        metal_wave = math.sin(2*math.pi*formant*2.07*t+.22*wobble)
+        air_layer = airy*high
         if layer == "ambient":
             pulse = .3 + .7*max(0.0, math.sin(2*math.pi*pulse_rate*.42*t+.2))**2
             echo = math.sin(2*math.pi*(base*.5)*t + .8*math.sin(2*math.pi*.17*t))
-            value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo)
+            value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo
+                    + .105*formant_wave + metallic*.075*metal_wave + .085*air_layer + .05*breath*mid)
         elif layer == "move":
             impacts = 0.0
             intervals = (0.025,.18,.34) if pulse_rate > 1.0 else (.035,.22)
@@ -443,7 +448,8 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
                     impacts += decay*(.24*math.sin(2*math.pi*(base*2.1+index*base*.7)*local)
                                       + .33*noise(local,35,base*9,high_state))
             thump = math.sin(2*math.pi*(base*.72)*t)*math.exp(-t*4.5)
-            value = impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump
+            value = (impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump
+                     + metallic*.12*metal_wave*math.exp(-t*13) + airy*.08*high*math.exp(-t*8))
         elif layer == "attack":
             sweep = math.sin(2*math.pi*(base*(1.0+1.7*progress)*t + base*.85*t*t/d))
             snarl = math.sin(2*math.pi*(base*2.3)*t + .55*math.sin(2*math.pi*7*t))
@@ -451,12 +457,14 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
             if t < .075:
                 onset = .32*math.sin(2*math.pi*(base*4.8-base*18*t)*t)*math.exp(-t*27)
             value = onset + fade(t,d,.012,.28)*(.25*sweep + .15*snarl + roughness*.3*low
-                       + roughness*.22*mid + roughness*.15*high)
+                       + roughness*.22*mid + roughness*.15*high + .13*formant_wave
+                       + metallic*.12*metal_wave + airy*.08*air_layer)
         elif layer == "hurt":
             fall = math.sin(2*math.pi*(base*1.8- base*.8*progress)*t)
             burst = math.exp(-t*12)
             value = fade(t,d,.002,.23)*(.34*low*burst + .23*mid*math.exp(-t*19)
-                    + .15*high*math.exp(-t*28) + .2*fall*burst)
+                    + .15*high*math.exp(-t*28) + .2*fall*burst
+                    + .09*formant_wave*burst + metallic*.06*metal_wave*math.exp(-t*17))
         elif layer == "secondary":
             rattle = 0.0
             interval = .12 if pulse_rate > 1.0 else .19
@@ -467,23 +475,25 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
                     rattle += (.19 + roughness*.12)*math.sin(2*math.pi*frequency*local)*math.exp(-local*(22+index*8))
             scrape = math.sin(2*math.pi*(base*.38)*t + 1.2*math.sin(2*math.pi*3.7*t))
             value = fade(t,d,.001,.3)*(rattle + roughness*.2*mid*math.exp(-t*4.5)
-                    + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3))
+                    + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3)
+                    + metallic*.16*metal_wave*math.exp(-t*6) + airy*.08*air_layer*math.exp(-t*4))
         else:
             fall = math.sin(2*math.pi*(base*t - base*.34*t*t/d))
             beating = math.sin(2*math.pi*(pulse_rate*.62)*t+.5)
             tail_echo = math.sin(2*math.pi*(base*.73)*(t-.12)) if t > .12 else 0.0
             value = fade(t,d,.04,.72)*(.22*fall + .2*low + .08*mid
-                    + .08*beating*low + .12*tail_echo*math.exp(-t*1.4))
+                    + .08*beating*low + .12*tail_echo*math.exp(-t*1.4)
+                    + .12*formant_wave + metallic*.08*metal_wave + airy*.08*air_layer)
         return clamp(value)
     make("creature_"+layer+"_"+entity, duration, sample)
 
 for creature, profile in CREATURE_AUDIO_PROFILES.items():
-    base, roughness, pulse_rate, weight = profile
-    creature_layer(creature, "ambient", base, roughness, 2.8 + weight*.25, pulse_rate)
-    creature_layer(creature, "move", base, roughness, .52 if weight < 1.0 else .68, pulse_rate)
-    creature_layer(creature, "attack", base, roughness, .92 + weight*.1, pulse_rate)
-    creature_layer(creature, "hurt", base, roughness, .68 + weight*.08, pulse_rate)
-    creature_layer(creature, "death", base, roughness, 2.1 + weight*.2, pulse_rate)
-    creature_layer(creature, "secondary", base, roughness, .62 + weight*.06, pulse_rate)
+    base, roughness, pulse_rate, weight, formant, metallic, airy = profile
+    creature_layer(creature, "ambient", base, roughness, 2.8 + weight*.25, pulse_rate, formant, metallic, airy)
+    creature_layer(creature, "move", base, roughness, .52 if weight < 1.0 else .68, pulse_rate, formant, metallic, airy)
+    creature_layer(creature, "attack", base, roughness, .92 + weight*.1, pulse_rate, formant, metallic, airy)
+    creature_layer(creature, "hurt", base, roughness, .68 + weight*.08, pulse_rate, formant, metallic, airy)
+    creature_layer(creature, "death", base, roughness, 2.1 + weight*.2, pulse_rate, formant, metallic, airy)
+    creature_layer(creature, "secondary", base, roughness, .62 + weight*.06, pulse_rate, formant, metallic, airy)
 
 print("Generated original Outlands entity, structure, and creature-layer sound effects in", OUT)
