@@ -9,6 +9,24 @@ public final class EncounterReliabilityPolicy {
         return nightmare ? Math.max(900.0D, configured) : configured;
     }
 
+    public static double creatureMinimumDistance(String creatureId, boolean nightmare) {
+        double minimum = switch (creatureId) {
+            case "nightmare_hound", "stalker", "lurker", "dredge" -> 250.0D;
+            case "nightmare_false_survivor", "cave_jar" -> 750.0D;
+            case "nightmare_watcher", "nightmare_unbound", "nightmare_wardened" -> switch (creatureId) {
+                case "nightmare_watcher" -> 1_000.0D;
+                case "nightmare_unbound" -> 1_500.0D;
+                default -> 2_500.0D;
+            };
+            case "hunter", "mimic", "observer", "burrower" -> 500.0D;
+            case "howler", "pilgrim" -> 600.0D;
+            default -> 1_000.0D;
+        };
+        return nightmare
+                ? com.relaymann.theoutlands.NightmareBalancePolicy.nightmareMinimumSpawnDistance(minimum)
+                : minimum;
+    }
+
     public static int initialDelayTicks(boolean nightmare) {
         return nightmare ? 300 : 600;
     }

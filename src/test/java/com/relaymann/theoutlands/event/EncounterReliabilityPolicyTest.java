@@ -14,6 +14,15 @@ class EncounterReliabilityPolicyTest {
     }
 
     @Test
+    void creatureSpecificProgressionGatesRemainEnforced() {
+        assertEquals(250.0D, EncounterReliabilityPolicy.creatureMinimumDistance("stalker", false));
+        assertEquals(500.0D, EncounterReliabilityPolicy.creatureMinimumDistance("hunter", false));
+        assertEquals(900.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_hound", true));
+        assertEquals(1_275.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_unbound", true));
+        assertEquals(2_125.0D, EncounterReliabilityPolicy.creatureMinimumDistance("nightmare_wardened", true));
+    }
+
+    @Test
     void nightmareEncountersBeginAndRepeatMoreFrequently() {
         assertTrue(EncounterReliabilityPolicy.initialDelayTicks(true)
                 < EncounterReliabilityPolicy.initialDelayTicks(false));
