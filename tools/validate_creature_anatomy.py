@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 import json
+import struct
 from pathlib import Path
 
 ROOT=Path("src/generated/resources/assets/theoutlands")
+TEXTURES=Path("src/main/resources/assets/theoutlands/textures/entity")
+SHARED_FEATURES=("lateral_rib_shell_l","lateral_rib_shell_r","sternum_keel","dorsal_lumbar_shell",
+                "pelvic_front_shell","elbow_joint_l","elbow_joint_r","wrist_armor_l","wrist_armor_r",
+                "knee_armor_l","knee_armor_r")
 IDS=("null fear death almighty null_apostle cave_jar stalker observer hunter burrower mimic "
      "stillborn_statue agitated_one lurker howler dredge pilgrim ceiling_dweller colossus "
      "nightmare_watcher nightmare_hound nightmare_wardened nightmare_false_survivor nightmare_unbound").split()
@@ -12,9 +17,19 @@ for entity in IDS:
     path=ROOT/"geo/entity"/(entity+".geo.json")
     if not path.is_file(): raise SystemExit("Missing generated geometry: "+entity)
     rig=json.loads(path.read_text())["minecraft:geometry"][0]
+    texture_name=entity.removeprefix("nightmare_") if entity.startswith("nightmare_") else entity
+    texture_path=(TEXTURES/"nightmare"/(texture_name+".png")) if entity.startswith("nightmare_") else (TEXTURES/(texture_name+".png"))
+    if not texture_path.is_file(): raise SystemExit("Missing creature texture: "+entity)
+    texture_data=texture_path.read_bytes()
+    if texture_data[:8]!=b"\x89PNG\r\n\x1a\n": raise SystemExit("Invalid PNG texture: "+entity)
+    texture_width,texture_height=struct.unpack(">II",texture_data[16:24])
+    if (texture_width,texture_height)!=(rig["description"]["texture_width"],rig["description"]["texture_height"]):
+        raise SystemExit("Texture atlas dimensions do not match geometry: "+entity)
     names={b["name"] for b in rig["bones"]}
     anatomy={n for n in names if n.startswith("anatomy_"+entity+"_")}
     if len(anatomy)<14: raise SystemExit("%s has too few anatomical structures (%d)"%(entity,len(anatomy)))
+    missing_shared={"anatomy_"+entity+"_"+feature for feature in SHARED_FEATURES}-names
+    if missing_shared: raise SystemExit("%s is missing shared structural details: %s"%(entity,sorted(missing_shared)))
     features={
         "stalker":("skull_ridge","finger_hooks_l","finger_hooks_r"),
         "hunter":("neck_trapezius","rib_l","rib_r","hooked_fingers_l","hooked_fingers_r"),
@@ -71,6 +86,10 @@ for entity in IDS:
         if not clip: raise SystemExit("Missing "+action+" clip for "+entity)
         missing=anatomy-set(clip.get("bones",{}))
         if missing: raise SystemExit("%s %s lacks animation for %s"%(entity,action,sorted(missing)))
+        appendages=[n for n in names if n=="tail" or n.startswith("extra_leg_") or n in ("left_tendril","right_tendril")]
+        for appendage in appendages:
+            track=clip.get("bones",{}).get(appendage,{}).get("rotation",{})
+            if len(track)<7: raise SystemExit("%s %s has an under-keyed appendage: %s"%(entity,action,appendage))
         for bone_name, channel in (("body","rotation"),("head","rotation"),("left_arm","rotation"),("right_arm","rotation"),("left_leg","rotation"),("right_leg","rotation")):
             track=clip.get("bones",{}).get(bone_name,{}).get(channel,{})
             if len(track)<7: raise SystemExit("%s %s has an under-keyed %s motion track"%(entity,action,bone_name))
