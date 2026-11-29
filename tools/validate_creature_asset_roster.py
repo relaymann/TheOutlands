@@ -15,7 +15,8 @@ def read(path):
 def fail(label, expected, actual):
     missing = sorted(expected - actual)
     extra = sorted(actual - expected)
-    raise SystemExit(f"{label} roster mismatch; missing={missing}; extra={extra}")
+    if missing or extra:
+        raise SystemExit(f"{label} roster mismatch; missing={missing}; extra={extra}")
 
 
 def block_keys(source, name):
