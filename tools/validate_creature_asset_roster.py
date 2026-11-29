@@ -84,6 +84,11 @@ rosters = {
 for label, roster in rosters.items():
     fail(label, registered, roster)
 
+for required in ("ALERT_VARIANTS", "DATA_ALERTING", "defineSynchedData",
+                 "getEntityData().get(DATA_ALERTING)", "getEntityData().set(DATA_ALERTING, alerting)"):
+    if required not in monster_source:
+        raise SystemExit("Missing synchronized creature awareness animation support: " + required)
+
 for entity in sorted(registered):
     for action in ("idle", "walk", "sprint", "attack", "death"):
         clip = f"animation.outlands.{action}_{entity}"
