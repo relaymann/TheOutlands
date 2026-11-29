@@ -129,7 +129,7 @@ public final class ReliableEncounterManager {
                 continue;
             }
             int centerY = Mth.floor(player.getY());
-            for (int step = 0; step <= 12; step++) {
+            for (int step = 0; step <= 24; step++) {
                 int y = centerY + (step == 0 ? 0 : (step % 2 == 0 ? step / 2 : -(step + 1) / 2));
                 if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 3) continue;
                 if (trySpawn(level, player, type, new BlockPos(x, y, z))) return true;

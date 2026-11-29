@@ -252,6 +252,7 @@ public final class NightmareModeManager {
                                        net.minecraft.world.entity.EntityType<? extends Mob> type,
                                        boolean empowered) {
         ServerLevel level = player.serverLevel();
+        if (!NightmareMode.isEnabled(level)) return false;
         double dx = player.getX() - level.getSharedSpawnPos().getX();
         double dz = player.getZ() - level.getSharedSpawnPos().getZ();
         double distanceFromSpawn = Math.hypot(dx, dz);
