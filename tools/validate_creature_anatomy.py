@@ -26,6 +26,7 @@ for entity in IDS:
     if (texture_width,texture_height)!=(rig["description"]["texture_width"],rig["description"]["texture_height"]):
         raise SystemExit("Texture atlas dimensions do not match geometry: "+entity)
     names={b["name"] for b in rig["bones"]}
+    if len(names)!=len(rig["bones"]): raise SystemExit("%s has duplicate bone names"%entity)
     anatomy={n for n in names if n.startswith("anatomy_"+entity+"_")}
     if len(anatomy)<14: raise SystemExit("%s has too few anatomical structures (%d)"%(entity,len(anatomy)))
     missing_shared={"anatomy_"+entity+"_"+feature for feature in SHARED_FEATURES}-names
