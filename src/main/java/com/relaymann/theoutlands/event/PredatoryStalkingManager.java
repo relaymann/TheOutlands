@@ -189,29 +189,31 @@ public final class PredatoryStalkingManager {
                 if (seen && distance > 64.0D) destination = flankPoint(mob, target, true);
             }
             case PURSUIT, INEVITABLE -> {
-                // Their native goals handle the attack. The director only corrects a
-                // stale route after the player crosses a doorway or changes floors.
                 if (!seen && distance > 100.0D) destination = lastKnown(mob);
+                else if (distance > 36.0D) destination = target.position();
             }
             case SUBTERRANEAN -> {
                 if (distance > 100.0D && seen) destination = target.position().add(target.getDeltaMovement().scale(5.0D));
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
             case TERRITORIAL, STATUE, DOMINANT -> {
                 // These entities hold ground unless their own goal has a target.
                 if (distance < 196.0D && seen) mob.getNavigation().stop();
             }
             case CHARGE -> {
-                // Preserve the Agitated One's wind-up and charge sequence.
                 if (seen && distance > 36.0D) destination = target.position();
             }
             case CALLER -> {
                 if (seen && distance > 400.0D) destination = flankPoint(mob, target, true);
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
             case PATROL -> {
                 if (!seen && distance > 144.0D) destination = lastKnown(mob);
+                else if (seen && distance > 36.0D) destination = target.position();
             }
             case PILGRIM -> {
                 if (seen && distance > 256.0D) destination = flankPoint(mob, target, false);
+                else if (distance > 36.0D) destination = seen ? target.position() : lastKnown(mob);
             }
         }
         if (destination != null && level.isLoaded(BlockPos.containing(destination))) {
