@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import json
 import struct
 from pathlib import Path
@@ -71,7 +72,7 @@ with ZipFile(JARS[0]) as jar:
     else:
         animations = json.loads(jar.read(animation_path))["animations"]
         for entity in CREATURE_IDS:
-            anatomy = {name for name in (f"anatomy_{entity}_{suffix}" for suffix in ())}
+            anatomy = set()
             model_path = f"assets/theoutlands/geo/entity/{entity}.geo.json"
             if model_path in names:
                 model = json.loads(jar.read(model_path))["minecraft:geometry"][0]
@@ -108,14 +109,14 @@ with ZipFile(JARS[0]) as jar:
         if texture_path not in names:
             continue
         content = jar.read(texture_path)
-        if len(content) < 24 or content[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if len(content) < 24 or content[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
             invalid_textures.append(entity + " (invalid PNG)")
             continue
         width, height = struct.unpack(">II", content[16:24])
         expected = (128, 128) if entity == "colossus" else (64, 128) if entity == "pilgrim" else (64, 64)
         if (width, height) != expected:
             invalid_textures.append(entity + f" ({width}x{height})")
-        texture_hashes.add(hash(content))
+        texture_hashes.add(hashlib.sha256(content).digest())
     if len(texture_hashes) != len(TEXTURES) + len(NIGHTMARE_TEXTURES):
         invalid_textures.append("duplicate or missing texture outputs")
     if missing_textures or missing_sounds or missing_models or missing_animations or missing_creature_layers or invalid_textures:
