@@ -55,6 +55,7 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
         return Map.copyOf(animations);
     }
     private static final Map<String, RawAnimation> IDLE_VARIANTS = buildVariantAnimations("idle", true);
+    private static final Map<String, RawAnimation> ALERT_VARIANTS = buildVariantAnimations("alert", true);
     private static final Map<String, RawAnimation> WALK_VARIANTS = buildVariantAnimations("walk", true);
     private static final Map<String, RawAnimation> SPRINT_VARIANTS = buildVariantAnimations("sprint", true);
     private static final Map<String, RawAnimation> ATTACK_VARIANTS = buildVariantAnimations("attack", false);
@@ -88,6 +89,10 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
     private RawAnimation movementAnimation(boolean moving) {
         String id = creatureId();
         if (!moving) {
+            if (getTarget() != null && getTarget().isAlive()) {
+                RawAnimation alert = ALERT_VARIANTS.get(id);
+                if (alert != null) return alert;
+            }
             RawAnimation individualIdle = IDLE_VARIANTS.get(id);
             if (individualIdle != null) return individualIdle;
             if (id.equals("fear")) return HOVER;
