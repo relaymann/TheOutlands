@@ -28,6 +28,11 @@ public final class StructureInteriorDressing {
             case "strata_archive" -> surfaceY - 38;
             case "orb_field_office" -> surfaceY - 4;
             case "orb_signal_station" -> surfaceY - 32;
+            case "first_station" -> surfaceY - 5;
+            case "sunken_archive" -> surfaceY - 36;
+            case "hollow_cathedral" -> surfaceY - 8;
+            case "observation_complex" -> surfaceY - 22;
+            case "origin_chamber" -> surfaceY - 38;
             default -> surfaceY;
         };
 
@@ -39,7 +44,7 @@ public final class StructureInteriorDressing {
             case "mining_operation", "subterranean_complex", "strata_archive" -> 16;
             case "first_expedition_station", "impossible_cartography_site" -> 14;
             case "pre_village_ruin" -> 12;
-            case "orb_field_office", "orb_signal_station" -> 18;
+            case "orb_field_office", "orb_signal_station", "first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber" -> 18;
             case "ranger_station", "observation_tower", "ruined_settlement" -> 18;
             default -> 8;
         };

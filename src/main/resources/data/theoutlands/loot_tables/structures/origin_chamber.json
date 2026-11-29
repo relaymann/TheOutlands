@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Origin Chamber",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"The chamber predates every known layer of the Outlands. Its stone contains no trace of the world above it.\"}",
+                    "{\"text\":\"A diagram shows the Outlands as a closed shape around a dark center. The reverse says the shape is not a map. It is a boundary.\"}",
+                    "{\"text\":\"The last page has been torn away. The remaining line reads: WE DID NOT FIND THE BEGINNING. IT FOUND US.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"The Origin Chamber\",\"italic\":false}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

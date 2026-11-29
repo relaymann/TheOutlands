@@ -10,6 +10,7 @@ DATA = ROOT / "src/main/resources/data/theoutlands/loot_tables/structures"
 FEATURE = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/OutlandsStructureFeature.java"
 PIECE = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/OutlandsStructurePiece.java"
 POLICY = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/StructurePlacementPolicy.java"
+LAYOUT_POLICY = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/StructureLayoutPolicy.java"
 AMBIENCE = ROOT / "src/main/java/com/relaymann/theoutlands/event/StructureAmbienceManager.java"
 DISCOVERY = ROOT / "src/main/java/com/relaymann/theoutlands/event/StructureDiscoveryEvents.java"
 ENCOUNTERS = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/StructureEncounterManager.java"
@@ -17,9 +18,9 @@ STRUCTURE = ROOT / "src/main/java/com/relaymann/theoutlands/worldgen/OutlandsStr
 BASE_STRUCTURES = {"cabin","tower","bunker","shrine","observatory","archive","research_facility",
 "apostle_cathedral","forsaken_settlement","last_outpost","forgotten_station","null_chamber",
 "hollow_crypt","boundary_monument","first_expedition_station","pre_village_ruin",
-"impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station"}
+"impossible_cartography_site","strata_archive","orb_field_office","orb_signal_station","first_station","sunken_archive","hollow_cathedral","observation_complex","origin_chamber"}
 NIGHTMARE_STRUCTURES = {"nightmare_containment","blood_moon_shrine","nightmare_outpost","black_site","nightmare_signal_hollow"}
-EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex","orb_field_office","orb_signal_station"}
+EXPLORATION_STRUCTURES = {"ranger_station","mining_operation","ruined_settlement","observation_tower","subterranean_complex","orb_field_office","orb_signal_station","first_station","sunken_archive","hollow_cathedral","observation_complex","origin_chamber"}
 STRUCTURES = BASE_STRUCTURES | NIGHTMARE_STRUCTURES | EXPLORATION_STRUCTURES
 
 def walk(value):
@@ -30,7 +31,7 @@ def walk(value):
         for child in value: yield from walk(child)
 
 def main():
-    feature, piece, policy = (p.read_text(encoding="utf-8") for p in (FEATURE, PIECE, POLICY))
+    feature, piece, policy, layout_policy = (p.read_text(encoding="utf-8") for p in (FEATURE, PIECE, POLICY, LAYOUT_POLICY))
     ambience, discovery, encounters, structure = (p.read_text(encoding="utf-8") for p in (AMBIENCE, DISCOVERY, ENCOUNTERS, STRUCTURE))
     assert chr(92) + "n" not in ambience, "literal escaped newline found in Java ambience source"
     refs=set(re.findall(r'theoutlands:structures/([a-z_]+)',feature))
@@ -148,6 +149,16 @@ def main():
     orb_text = json.dumps([orb_field, orb_signal])
     for marker in ("OUTER RESEARCH BUREAU", "CLASSIFICATION", "CONTAINMENT", "EXPEDITION", "BELLWETHER"):
         assert marker.lower() in orb_text.lower(), f"missing O.R.B. evidence marker: {marker}"
+    major_sites = ("first_station", "sunken_archive", "hollow_cathedral", "observation_complex", "origin_chamber")
+    assert all(site in feature and site in layout_policy for site in major_sites)
+    assert "boolean coldBiome" in layout_policy and "boolean sacredBiome" in layout_policy and "boolean originBiome" in layout_policy
+    assert "biome == null" in layout_policy
+    assert "boolean majorLoreSite = isMajorLoreSite(id)" in feature
+    assert "if (majorLoreSite) expand(id,level,x,surfaceY,z)" in feature
+    assert "if (!majorLoreSite) expand(id,level,x,surfaceY,z)" in feature
+    assert "private static boolean isMajorLoreSite(String id)" in feature
+    assert "chooseLayout(seed,distance,forest,minimumDistance,frequency,nightmare,biome)" in piece
+    assert "minimumSpacingForFootprint" in policy
     assert "orb_field_office" in feature and "orb_signal_station" in feature
     assert "orb_field_office" in policy and "orb_signal_station" in policy
     assert 'case "orb_field_office"' in ambience and 'case "orb_signal_station"' in ambience

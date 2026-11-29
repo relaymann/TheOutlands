@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Sunken Archive",
+                  "author": "Unknown",
+                  "pages": [
+                    "{\"text\":\"The lower shelves contain records of worlds that do not match any known map. Some describe coastlines where there is now stone.\"}",
+                    "{\"text\":\"One volume records the same expedition in three different worlds. In each version, the expedition returned. None of the names match.\"}",
+                    "{\"text\":\"The archive is dry. Every page is swollen with water. The catalog claims the room was never flooded.\"}"
+                  ]
+                },
+                "minecraft:custom_name": "{\"text\":\"The Sunken Archive\",\"italic\":false}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

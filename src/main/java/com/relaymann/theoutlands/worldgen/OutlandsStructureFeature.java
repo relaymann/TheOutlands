@@ -35,6 +35,8 @@ public final class OutlandsStructureFeature {
         ACTIVE_CLIP.set(clip);
         try {
             int coreX=x+19, coreZ=z+19;
+            boolean majorLoreSite = isMajorLoreSite(id);
+            if (majorLoreSite) expand(id,level,x,surfaceY,z);
             switch(id) {
                 case "cabin" -> cabin(level,coreX,surfaceY,coreZ,random);
                 case "tower" -> tower(level,coreX,surfaceY,coreZ,random);
@@ -66,9 +68,14 @@ public final class OutlandsStructureFeature {
                 case "strata_archive" -> strataArchive(level,coreX,surfaceY,coreZ,random);
                 case "orb_field_office" -> orbFieldOffice(level,coreX,surfaceY,coreZ,random);
                 case "orb_signal_station" -> orbSignalStation(level,coreX,surfaceY,coreZ,random);
+                case "first_station" -> firstStation(level,coreX,surfaceY,coreZ,random);
+                case "sunken_archive" -> sunkenArchive(level,coreX,surfaceY,coreZ,random);
+                case "hollow_cathedral" -> hollowCathedral(level,coreX,surfaceY,coreZ,random);
+                case "observation_complex" -> observationComplex(level,coreX,surfaceY,coreZ,random);
+                case "origin_chamber" -> originChamber(level,coreX,surfaceY,coreZ,random);
                 default -> { return; }
             }
-            expand(id,level,x,surfaceY,z);
+            if (!majorLoreSite) expand(id,level,x,surfaceY,z);
             if (!isNewExplorationSite(id)) hiddenCache(id,level,x,surfaceY,z,random);
             applyVariations(id,level,x,surfaceY,z,random);
             StructureInteriorDressing.apply(id,level,x,surfaceY,z,random,clip);
@@ -119,6 +126,31 @@ public final class OutlandsStructureFeature {
                 hallX(l,x+19,d+1,z+22,8,Blocks.IRON_BARS.defaultBlockState());
                 p(l,x+23,d+2,z+23,Blocks.REDSTONE_LAMP.defaultBlockState());
                 p(l,x+23,d+3,z+23,Blocks.LIGHTNING_ROD.defaultBlockState());
+            }
+            case "first_station" -> {
+                room(l,x+5,y-5,z+7,38,34,6,Blocks.COBBLESTONE.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState());
+                p(l,x+23,y-4,z+23,Blocks.CAMPFIRE.defaultBlockState());
+            }
+            case "sunken_archive" -> {
+                room(l,x+3,y-36,z+3,42,42,8,Blocks.PRISMARINE_BRICKS.defaultBlockState(),Blocks.DEEPSLATE_TILES.defaultBlockState(),Blocks.DARK_PRISMARINE.defaultBlockState());
+                room(l,x+11,y-35,z+11,26,26,6,Blocks.CUT_COPPER.defaultBlockState(),Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.DARK_PRISMARINE.defaultBlockState());
+                for(int[] q:new int[][]{{8,8},{39,8},{8,39},{39,39}}) obelisk(l,x+q[0],y-35,z+q[1],7,Blocks.PRISMARINE.defaultBlockState());
+            }
+            case "hollow_cathedral" -> {
+                room(l,x+4,y-8,z+4,40,40,15,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState(),Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                for(int[] q:new int[][]{{8,8},{39,8},{8,39},{39,39}}) obelisk(l,x+q[0],y-7,z+q[1],13,Blocks.BLACKSTONE.defaultBlockState());
+                p(l,x+23,y-6,z+23,Blocks.SCULK_CATALYST.defaultBlockState());
+            }
+            case "observation_complex" -> {
+                room(l,x+2,y-22,z+2,44,44,7,Blocks.DEEPSLATE_BRICKS.defaultBlockState(),Blocks.POLISHED_ANDESITE.defaultBlockState(),Blocks.DEEPSLATE_TILES.defaultBlockState());
+                room(l,x+14,y-21,z+14,20,20,6,Blocks.IRON_BLOCK.defaultBlockState(),Blocks.TINTED_GLASS.defaultBlockState(),Blocks.IRON_BLOCK.defaultBlockState());
+                p(l,x+23,y-20,z+23,Blocks.REDSTONE_LAMP.defaultBlockState());
+            }
+            case "origin_chamber" -> {
+                room(l,x+2,y-38,z+2,44,44,10,Blocks.ANCIENT_DEBRIS.defaultBlockState(),Blocks.CRYING_OBSIDIAN.defaultBlockState(),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                room(l,x+10,y-37,z+10,28,28,8,Blocks.CRYING_OBSIDIAN.defaultBlockState(),Blocks.BLACKSTONE.defaultBlockState(),Blocks.DEEPSLATE_TILES.defaultBlockState());
+                for(int[] q:new int[][]{{8,8},{39,8},{8,39},{39,39}}) obelisk(l,x+q[0],y-37,z+q[1],9,Blocks.REINFORCED_DEEPSLATE.defaultBlockState());
+                p(l,x+23,y-36,z+23,Blocks.RESPAWN_ANCHOR.defaultBlockState());
             }
             case "orb_signal_station" -> {
                 int d=y-32;
@@ -267,11 +299,17 @@ public final class OutlandsStructureFeature {
         chest(l,ox+23,floor+1,oz+34,"theoutlands:structures/orb_signal_station",r);
     }
 
+    private static boolean isMajorLoreSite(String id) {
+        return id.equals("first_station") || id.equals("sunken_archive")
+                || id.equals("hollow_cathedral") || id.equals("observation_complex")
+                || id.equals("origin_chamber");
+    }
+
     private static boolean isNewExplorationSite(String id) {
         return id.equals("ranger_station") || id.equals("mining_operation")
                 || id.equals("ruined_settlement") || id.equals("observation_tower")
                 || id.equals("subterranean_complex") || id.equals("nightmare_signal_hollow")
-                || id.equals("orb_field_office") || id.equals("orb_signal_station");
+                || id.equals("orb_field_office") || id.equals("orb_signal_station") || id.equals("first_station") || id.equals("sunken_archive") || id.equals("hollow_cathedral") || id.equals("observation_complex") || id.equals("origin_chamber");
     }
 
     private static void rangerStation(WorldGenLevel l,int x,int y,int z,RandomSource r) {
@@ -954,4 +992,86 @@ public final class OutlandsStructureFeature {
         p(l,ox+23,floor+2,oz+23,Blocks.SCULK.defaultBlockState());
         for(int a=17;a<=29;a++) if(a!=23) p(l,ox+a,floor+1,oz+16,Blocks.BLACKSTONE.defaultBlockState());
     }
+
+    private static void firstStation(WorldGenLevel l,int x,int y,int z,RandomSource r) {
+        int d=y-5;
+        for(int a=0;a<9;a++) for(int b=0;b<9;b++) {
+            p(l,x+a,d,z+b,Blocks.COARSE_DIRT.defaultBlockState());
+            if(a==0||a==8||b==0||b==8) p(l,x+a,d+1,z+b,Blocks.OAK_LOG.defaultBlockState());
+        }
+        p(l,x+2,d+1,z+2,Blocks.CRAFTING_TABLE.defaultBlockState());
+        p(l,x+6,d+1,z+2,Blocks.BARREL.defaultBlockState());
+        p(l,x+4,d+1,z+6,Blocks.CAMPFIRE.defaultBlockState());
+        chest(l,x+6,d+1,z+6,"theoutlands:structures/first_station",r);
+    }
+
+    private static void sunkenArchive(WorldGenLevel l,int x,int y,int z,RandomSource r) {
+        int d=y-36;
+        for(int a=0;a<9;a++) for(int b=0;b<9;b++) {
+            p(l,x+a,d,z+b,Blocks.DARK_PRISMARINE.defaultBlockState());
+            p(l,x+a,d+5,z+b,Blocks.PRISMARINE_BRICKS.defaultBlockState());
+            for(int h=1;h<5;h++) {
+                if(a==0||a==8||b==0||b==8) p(l,x+a,d+h,z+b,Blocks.PRISMARINE_BRICKS.defaultBlockState());
+                else air(l,x+a,d+h,z+b);
+            }
+        }
+        for(int a=1;a<=7;a+=2) p(l,x+a,d+1,z+1,Blocks.BOOKSHELF.defaultBlockState());
+        for(int a=1;a<=7;a+=2) p(l,x+a,d+1,z+7,Blocks.BOOKSHELF.defaultBlockState());
+        p(l,x+4,d+1,z+4,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        chest(l,x+2,d+1,z+4,"theoutlands:structures/sunken_archive",r);
+    }
+
+    private static void hollowCathedral(WorldGenLevel l,int x,int y,int z,RandomSource r) {
+        int d=y-8;
+        for(int a=0;a<9;a++) for(int b=0;b<9;b++) {
+            p(l,x+a,d,z+b,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            p(l,x+a,d+10,z+b,Blocks.BLACKSTONE.defaultBlockState());
+            for(int h=1;h<10;h++) {
+                if(a==0||a==8||b==0||b==8) p(l,x+a,d+h,z+b,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                else air(l,x+a,d+h,z+b);
+            }
+        }
+        for(int a:new int[]{1,7}) for(int b:new int[]{1,7}) for(int h=1;h<=8;h++)
+            p(l,x+a,d+h,z+b,Blocks.BLACKSTONE.defaultBlockState());
+        p(l,x+4,d+1,z+4,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        p(l,x+4,d+2,z+4,Blocks.SCULK_CATALYST.defaultBlockState());
+        chest(l,x+2,d+1,z+6,"theoutlands:structures/hollow_cathedral",r);
+    }
+
+    private static void observationComplex(WorldGenLevel l,int x,int y,int z,RandomSource r) {
+        int d=y-22;
+        for(int a=0;a<9;a++) for(int b=0;b<9;b++) {
+            p(l,x+a,d,z+b,Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            p(l,x+a,d+6,z+b,Blocks.DEEPSLATE_TILES.defaultBlockState());
+            for(int h=1;h<6;h++) {
+                if(a==0||a==8||b==0||b==8) p(l,x+a,d+h,z+b,Blocks.IRON_BLOCK.defaultBlockState());
+                else air(l,x+a,d+h,z+b);
+            }
+        }
+        for(int a=1;a<8;a++) {
+            p(l,x+a,d+2,z+1,Blocks.GLASS.defaultBlockState());
+            p(l,x+a,d+2,z+7,Blocks.GLASS.defaultBlockState());
+        }
+        p(l,x+4,d+1,z+4,Blocks.REDSTONE_LAMP.defaultBlockState());
+        p(l,x+4,d+2,z+4,Blocks.TINTED_GLASS.defaultBlockState());
+        chest(l,x+6,d+1,z+6,"theoutlands:structures/observation_complex",r);
+    }
+
+    private static void originChamber(WorldGenLevel l,int x,int y,int z,RandomSource r) {
+        int d=y-38;
+        for(int a=0;a<9;a++) for(int b=0;b<9;b++) {
+            p(l,x+a,d,z+b,Blocks.REINFORCED_DEEPSLATE.defaultBlockState());
+            p(l,x+a,d+8,z+b,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+            for(int h=1;h<8;h++) {
+                if(a==0||a==8||b==0||b==8) p(l,x+a,d+h,z+b,Blocks.ANCIENT_DEBRIS.defaultBlockState());
+                else air(l,x+a,d+h,z+b);
+            }
+        }
+        for(int a=2;a<=6;a+=2) for(int h=1;h<=6;h++)
+            p(l,x+a,d+h,z+4,Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        p(l,x+4,d+1,z+4,Blocks.RESPAWN_ANCHOR.defaultBlockState());
+        p(l,x+4,d+2,z+4,Blocks.AMETHYST_BLOCK.defaultBlockState());
+        chest(l,x+6,d+1,z+2,"theoutlands:structures/origin_chamber",r);
+    }
+
 }
