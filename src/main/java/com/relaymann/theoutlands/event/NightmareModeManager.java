@@ -536,7 +536,8 @@ public final class NightmareModeManager {
     public static void onGameModeChange(PlayerEvent.PlayerChangeGameModeEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || !NightmareMode.isEnabled(player.serverLevel())) return;
-        if (player.isAlive() && event.getNewGameMode() != net.minecraft.world.level.GameType.SURVIVAL) {
+        if (player.isAlive() && (event.getNewGameMode() == net.minecraft.world.level.GameType.CREATIVE
+                || event.getNewGameMode() == net.minecraft.world.level.GameType.SPECTATOR)) {
             event.setCanceled(true);
         }
     }
