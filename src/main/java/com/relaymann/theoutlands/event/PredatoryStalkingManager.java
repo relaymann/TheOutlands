@@ -90,7 +90,7 @@ public final class PredatoryStalkingManager {
             for (ServerPlayer player : level.players()) {
                 if (!eligible(player)) continue;
                 List<Mob> nearby = level.getEntitiesOfClass(Mob.class,
-                        player.getBoundingBox().inflate(48.0D),
+                        player.getBoundingBox().inflate(72.0D),
                         mob -> mob.isAlive() && personality(mob) != null);
                 for (Mob mob : nearby) {
                     if (!processed.add(mob.getUUID())) continue;
