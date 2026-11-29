@@ -374,6 +374,16 @@ def sculpt(e, rig):
         overlay("abdominal_keel","body",(center-width*.28,body[1]+height*.48,front-.48,center+width*.28,body[1]+height*.94,front+.08),(0,40)),
         overlay("dorsal_plate","body",(center-width*.36,body[1]+height*.20,rear-.08,center+width*.36,body[1]+height*.76,rear+.58),(28,40))
     ]
+    for feature in additions:
+        for geometry in feature.get("cubes", []):
+            origin = geometry["origin"]
+            size = geometry["size"]
+            center_x = origin[0] + size[0] * 0.5
+            center_z = origin[2] + size[2] * 0.5
+            size[0] = round(size[0] * scale, 4)
+            size[2] = round(size[2] * scale, 4)
+            origin[0] = round(center_x - size[0] * 0.5, 4)
+            origin[2] = round(center_z - size[2] * 0.5, 4)
     for side, arm_name in (("l","left_arm"),("r","right_arm")):
         x0,y0,z0,x1,y1,z1 = bounds(arm_name)
         w=x1-x0
@@ -486,6 +496,18 @@ def enhance_motion(entity, action, clip, additions):
         left_leg = (leg*.05, leg*.12, leg*.04, leg*.08, leg*.03, leg*.07, leg*.05)
         right_leg = (leg*.08, leg*.03, leg*.09, leg*.04, leg*.1, leg*.05, leg*.08)
         jaw_track = (0, jaw*.025, 0, jaw*.07, jaw*.015, jaw*.045, 0)
+    elif action == "alert":
+        ratios = (0.0, 0.14, 0.29, 0.43, 0.57, 0.79, 1.0)
+        body_pitch = (0, lean*.12, -lean*.08, lean*.3, lean*.06, -lean*.04, 0)
+        body_roll = (0, twist*.12, -twist*.18, twist*.22, -twist*.12, twist*.08, 0)
+        body_pos = ((0,0,0),(0,-bob*.08,0),(0,bob*.04,0),(0,-bob*.12,0),(0,bob*.06,0),(0,-bob*.03,0),(0,0,0))
+        head_pitch = (0, -head*.12, head*.25, -head*.18, head*.12, head*.08, 0)
+        head_yaw = (0, head*.38, -head*.24, head*.45, -head*.35, head*.16, 0)
+        left_arm = (arm*.12, arm*.16, arm*.22, arm*.18, arm*.13, arm*.17, arm*.12)
+        right_arm = (arm*.11, arm*.2, arm*.14, arm*.24, arm*.1, arm*.16, arm*.11)
+        left_leg = (leg*.02, leg*.03, leg*.05, leg*.02, leg*.04, leg*.02, leg*.02)
+        right_leg = (leg*.02, leg*.04, leg*.02, leg*.05, leg*.02, leg*.03, leg*.02)
+        jaw_track = (0, jaw*.035, jaw*.02, jaw*.065, jaw*.015, jaw*.04, 0)
     elif action in ("walk", "sprint"):
         ratios = (0.0, 0.14, 0.29, 0.43, 0.57, 0.79, 1.0)
         pace = 1.0 if action == "walk" else 1.48
@@ -575,6 +597,9 @@ def enhance_motion(entity, action, clip, additions):
         detail = 1.0 + profile_seed*.025
         if any(token in local for token in ("eye","lens","optic")):
             values = (0, -22*side, 17*side, -12*side, 24*side, -7*side, 0)
+        elif action == "alert":
+            amp = (8.0 if any(token in local for token in ("eye","optic","tendril","cord","cable","tail","robe","sac","gill","mantle","hood")) else 4.2) * detail
+            values = (0, amp*.45*side, -amp*.7*side, amp*.82*side, -amp*.4*side, amp*.22*side, 0)
         elif action == "idle":
             amp = (5.5 if any(token in local for token in ("tendril","cord","cable","tail","robe","sac","gill","mantle","hood")) else 2.1) * detail
             values = (0, amp*side, -amp*.55, amp*.82*side, -amp*.35, amp*.42*side, 0)
@@ -654,7 +679,9 @@ def main():
     src=SRC/"animations/entity/outlands_monster.animation.json"
     anim=json.loads(src.read_text(encoding="utf-8"))["animations"]
     for e in IDS:
-        for action in ("idle","walk","sprint","attack","death"):
+        anim["animation.outlands.alert_"+e] = {"loop":True,"animation_length":3.2,"bones":{}}
+    for e in IDS:
+        for action in ("idle","walk","sprint","attack","death","alert"):
             name="animation.outlands."+action+"_"+e
             if name not in anim: raise SystemExit("Missing required animation "+name)
             clip=anim[name]; duration=float(clip.get("animation_length",1))
@@ -684,7 +711,7 @@ def main():
                 elif action=="sprint": amp=11 if ("claw" in n or "mandible" in n) else 5
                 elif action=="attack": amp=34 if ("jaw" in n or "fang" in n or "mandible" in n) else 24
                 else: amp=20 if ("tendon" in n or "tendril" in n) else 12
-                if action in ("idle","walk","sprint"):
+                if action in ("idle","alert","walk","sprint"):
                     vals=([ -amp,0,-amp*.25],[amp,0,amp*.25],[-amp,0,-amp*.25])
                 elif action=="attack": vals=([0,0,0],[-amp,0,amp*.25],[amp*.3,0,-amp*.1])
                 else: vals=([0,0,0],[amp,0,amp*.2],[amp*1.6,0,amp*.35])
