@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Integrity audit for all Outlands structure content and generation safeguards."""
 from __future__ import annotations
 import json
 import re
@@ -160,7 +159,7 @@ def main():
     assert "chooseLayout(seed,distance,forest,minimumDistance,frequency,nightmare,biome)" in piece
     assert "minimumSpacingForFootprint" in policy
     assert "orb_field_office" in feature and "orb_signal_station" in feature
-    assert "orb_field_office" in policy and "orb_signal_station" in policy
+    assert "orb_field_office" in layout_policy and "orb_signal_station" in layout_policy
     assert 'case "orb_field_office"' in ambience and 'case "orb_signal_station"' in ambience
     print(f"Validated {len(STRUCTURES)} layouts, {len(expected)} loot tables, linked records, shared markings, chunk clipping, placement, ambience, and encounter safeguards.")
 
