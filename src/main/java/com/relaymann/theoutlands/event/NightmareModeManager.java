@@ -301,6 +301,10 @@ public final class NightmareModeManager {
                 || !level.getBlockState(floor).isSolidRender(level, floor)
                 || !level.getBlockState(spawn).getCollisionShape(level, spawn).isEmpty()
                 || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        double candidateDistance = Math.hypot(spawn.getX() - level.getSharedSpawnPos().getX(),
+                spawn.getZ() - level.getSharedSpawnPos().getZ());
+        String creatureId = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!EncounterReliabilityPolicy.canSpawnCreatureAtDistance(creatureId, true, candidateDistance)) return false;
         if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
                 && !level.getBiome(spawn).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
         if (type == OutlandsEntities.STILLBORN_STATUE.get() && spawn.getY() > 64) return false;

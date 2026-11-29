@@ -29,6 +29,7 @@ class EncounterReliabilityPolicyTest {
         assertTrue(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_wardened", true, 2_125.0D));
         assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_unbound", true, 1_274.0D));
         assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("hunter", false, Double.NaN));
+        assertFalse(EncounterReliabilityPolicy.canSpawnCreatureAtDistance("nightmare_hound", true, Double.POSITIVE_INFINITY));
     }
 
     @Test

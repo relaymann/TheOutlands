@@ -147,6 +147,11 @@ public final class ReliableEncounterManager {
                 || !level.getBlockState(floor).isSolidRender(level, floor)
                 || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        double candidateDistance = Math.hypot(pos.getX() - level.getSharedSpawnPos().getX(),
+                pos.getZ() - level.getSharedSpawnPos().getZ());
+        String creatureId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+        if (!EncounterReliabilityPolicy.canSpawnCreatureAtDistance(
+                creatureId, NightmareMode.isEnabled(level), candidateDistance)) return false;
         if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
                 && !level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
         if (type == OutlandsEntities.CAVE_JAR.get() && pos.getY() > 48) return false;
