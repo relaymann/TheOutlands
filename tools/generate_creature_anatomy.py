@@ -812,6 +812,8 @@ def main():
         rig=data["minecraft:geometry"][0]
         additions=anatomy(e)+sculpt(e,rig)
         scale=FAMILY_SCALE[FAMILY[e]]
+        texture_width=rig["description"]["texture_width"]
+        texture_height=rig["description"]["texture_height"]
         for feature in additions:
             pivot=feature.get("pivot",[0,0,0])
             for geometry in feature.get("cubes",[]):
@@ -820,6 +822,19 @@ def main():
                 for axis in (0,2):
                     origin[axis]=round(pivot[axis]+(origin[axis]-pivot[axis])*scale,4)
                     size[axis]=round(size[axis]*scale,4)
+                uv=geometry.get("uv")
+                if isinstance(uv,list) and len(uv)>=2:
+                    uv_width=2.0*(size[0]+size[2])
+                    uv_height=size[1]+2.0*size[2]
+                    fit_scale=min(1.0,texture_width/max(uv_width,1e-6),texture_height/max(uv_height,1e-6))
+                    if fit_scale<1.0:
+                        for axis in range(3):
+                            origin[axis]=round(pivot[axis]+(origin[axis]-pivot[axis])*fit_scale,4)
+                            size[axis]=round(size[axis]*fit_scale,4)
+                        uv_width=2.0*(size[0]+size[2])
+                        uv_height=size[1]+2.0*size[2]
+                    uv[0]=round(max(0.0,min(float(uv[0]),texture_width-uv_width)),4)
+                    uv[1]=round(max(0.0,min(float(uv[1]),texture_height-uv_height)),4)
         names={b["name"] for b in rig["bones"]}
         rig["bones"].extend(b for b in additions if b["name"] not in names)
         reflect_rig(rig)
