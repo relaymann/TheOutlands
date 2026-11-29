@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import wave
 
-RATE = 22050
+RATE = 32000
 OUT = os.path.join("src", "main", "resources", "assets", "theoutlands", "sounds")
 RNG = random.Random(20261120)
 
@@ -44,7 +44,7 @@ def make(name, duration, sample_fn):
         subprocess.run([
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
             "-i", wav_path, "-ac", "1", "-ar", str(RATE),
-            "-c:a", "libvorbis", "-q:a", "2", ogg_path
+            "-c:a", "libvorbis", "-q:a", "4", ogg_path
         ], check=True)
     finally:
         if os.path.exists(wav_path):
@@ -427,12 +427,15 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
         high = noise(t, max(500, base*7), min(8500, base*17), high_state)
         wobble = math.sin(2*math.pi*(.23+pulse_rate*.14)*t)
         breath = .36 + .64*max(0.0, math.sin(2*math.pi*pulse_rate*t+.38))**2
-        phase = 2*math.pi*(base*t + base*.09*t*t/d)
+        signature = sum((index + 1) * ord(char) for index, char in enumerate(entity)) % 360
+        phase = 2*math.pi*(base*t + base*.09*t*t/d) + signature*math.pi/180
         sub = math.sin(phase + .32*wobble) + .32*math.sin(phase*1.49+.7)
+        formant = math.sin(phase*2.07 + .34*math.sin(2*math.pi*(pulse_rate*.31)*t))
+        resonance = math.sin(phase*3.23 + .17*math.sin(2*math.pi*(pulse_rate*.19)*t))
         if layer == "ambient":
             pulse = .3 + .7*max(0.0, math.sin(2*math.pi*pulse_rate*.42*t+.2))**2
             echo = math.sin(2*math.pi*(base*.5)*t + .8*math.sin(2*math.pi*.17*t))
-            value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo)
+            value = fade(t,d,.28,.62)*(.2*sub*pulse + .16*low + .075*mid + .035*high + .09*echo + .045*formant + .025*resonance)
         elif layer == "move":
             impacts = 0.0
             intervals = (0.025,.18,.34) if pulse_rate > 1.0 else (.035,.22)
@@ -443,7 +446,7 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
                     impacts += decay*(.24*math.sin(2*math.pi*(base*2.1+index*base*.7)*local)
                                       + .33*noise(local,35,base*9,high_state))
             thump = math.sin(2*math.pi*(base*.72)*t)*math.exp(-t*4.5)
-            value = impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump
+            value = impacts + .24*low*math.exp(-t*3.7) + .11*mid*math.exp(-t*8) + .16*thump + .055*formant*math.exp(-t*2.8) + .035*resonance*math.exp(-t*5.5)
         elif layer == "attack":
             sweep = math.sin(2*math.pi*(base*(1.0+1.7*progress)*t + base*.85*t*t/d))
             snarl = math.sin(2*math.pi*(base*2.3)*t + .55*math.sin(2*math.pi*7*t))
@@ -451,12 +454,12 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
             if t < .075:
                 onset = .32*math.sin(2*math.pi*(base*4.8-base*18*t)*t)*math.exp(-t*27)
             value = onset + fade(t,d,.012,.28)*(.25*sweep + .15*snarl + roughness*.3*low
-                       + roughness*.22*mid + roughness*.15*high)
+                       + roughness*.22*mid + roughness*.15*high + .09*formant + .055*resonance)
         elif layer == "hurt":
             fall = math.sin(2*math.pi*(base*1.8- base*.8*progress)*t)
             burst = math.exp(-t*12)
             value = fade(t,d,.002,.23)*(.34*low*burst + .23*mid*math.exp(-t*19)
-                    + .15*high*math.exp(-t*28) + .2*fall*burst)
+                    + .15*high*math.exp(-t*28) + .2*fall*burst + .075*formant*burst + .04*resonance*math.exp(-t*7))
         elif layer == "secondary":
             rattle = 0.0
             interval = .12 if pulse_rate > 1.0 else .19
@@ -467,13 +470,13 @@ def creature_layer(entity, layer, base, roughness, duration, pulse_rate):
                     rattle += (.19 + roughness*.12)*math.sin(2*math.pi*frequency*local)*math.exp(-local*(22+index*8))
             scrape = math.sin(2*math.pi*(base*.38)*t + 1.2*math.sin(2*math.pi*3.7*t))
             value = fade(t,d,.001,.3)*(rattle + roughness*.2*mid*math.exp(-t*4.5)
-                    + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3))
+                    + .16*high*math.exp(-t*8) + .12*scrape*math.exp(-t*3.3) + .055*resonance*math.exp(-t*4.2))
         else:
             fall = math.sin(2*math.pi*(base*t - base*.34*t*t/d))
             beating = math.sin(2*math.pi*(pulse_rate*.62)*t+.5)
             tail_echo = math.sin(2*math.pi*(base*.73)*(t-.12)) if t > .12 else 0.0
             value = fade(t,d,.04,.72)*(.22*fall + .2*low + .08*mid
-                    + .08*beating*low + .12*tail_echo*math.exp(-t*1.4))
+                    + .08*beating*low + .12*tail_echo*math.exp(-t*1.4) + .065*formant*math.exp(-t*.9) + .035*resonance*math.exp(-t*1.7))
         return clamp(value)
     make("creature_"+layer+"_"+entity, duration, sample)
 
