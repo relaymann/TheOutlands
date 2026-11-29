@@ -1,6 +1,7 @@
 package com.relaymann.theoutlands.event;
 
 import com.relaymann.theoutlands.NightmareMode;
+import com.relaymann.theoutlands.NightmareBalancePolicy;
 import com.relaymann.theoutlands.OutlandsConfig;
 import com.relaymann.theoutlands.TheOutlands;
 import com.relaymann.theoutlands.entity.OutlandsEntities;
@@ -106,9 +107,7 @@ public final class ReliableEncounterManager {
         int offset = player.getRandom().nextInt(candidates.size());
         for (int index = 0; index < candidates.size(); index++) {
             EntityType<? extends Mob> type = candidates.get((index + offset) % candidates.size());
-            if (type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get()) {
-                if (!level.getBiome(player.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)) continue;
-            }
+            if (distanceFromSpawn < minimumDistance(type, nightmare)) continue;
             if (spawnAtLoadedPosition(level, player, type, underground)) return true;
         }
         return false;
@@ -147,6 +146,8 @@ public final class ReliableEncounterManager {
                 || !level.getBlockState(floor).isSolidRender(level, floor)
                 || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+        if ((type == OutlandsEntities.LURKER.get() || type == OutlandsEntities.PILGRIM.get())
+                && !level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_FOREST)) return false;
         if (type == OutlandsEntities.CAVE_JAR.get() && pos.getY() > 48) return false;
         if (type == OutlandsEntities.BURROWER.get() && pos.getY() > 48) return false;
         if (type == OutlandsEntities.DREDGE.get() && pos.getY() > 80) return false;
@@ -167,6 +168,22 @@ public final class ReliableEncounterManager {
             return false;
         }
         return true;
+    }
+
+    private static double minimumDistance(EntityType<?> type, boolean nightmare) {
+        double minimum = 1_000.0D;
+        if (type == OutlandsEntities.NIGHTMARE_HOUND.get()) minimum = 500.0D;
+        else if (type == OutlandsEntities.NIGHTMARE_FALSE_SURVIVOR.get()) minimum = 750.0D;
+        else if (type == OutlandsEntities.NIGHTMARE_WATCHER.get()) minimum = 1_000.0D;
+        else if (type == OutlandsEntities.NIGHTMARE_UNBOUND.get()) minimum = 1_500.0D;
+        else if (type == OutlandsEntities.NIGHTMARE_WARDENED.get()) minimum = 2_500.0D;
+        else if (type == OutlandsEntities.HUNTER.get() || type == OutlandsEntities.MIMIC.get()
+                || type == OutlandsEntities.OBSERVER.get() || type == OutlandsEntities.BURROWER.get()) minimum = 500.0D;
+        else if (type == OutlandsEntities.HOWLER.get() || type == OutlandsEntities.PILGRIM.get()) minimum = 600.0D;
+        else if (type == OutlandsEntities.CAVE_JAR.get()) minimum = 750.0D;
+        else if (type == OutlandsEntities.DREDGE.get() || type == OutlandsEntities.STALKER.get()
+                || type == OutlandsEntities.LURKER.get()) minimum = 250.0D;
+        return nightmare ? NightmareBalancePolicy.nightmareMinimumSpawnDistance(minimum) : minimum;
     }
 
     private static boolean isOutlandsCreature(Mob mob) {

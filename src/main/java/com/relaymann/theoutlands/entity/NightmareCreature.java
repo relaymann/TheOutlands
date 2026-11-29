@@ -80,13 +80,13 @@ public final class NightmareCreature extends OutlandsGeoMonster {
             // The False Survivor is deliberately exempt so it can freeze when watched.
             if (hasMemory && !isVariant("nightmare_false_survivor")) {
                 searchTicks++;
-                if (searchTicks <= 90 && tickCount % 12 == 0) {
+                if (searchTicks <= 240 && tickCount % 12 == 0) {
                     double angle = searchTicks * 0.68D;
                     double radius = 2.5D + searchTicks / 14.0D;
                     getNavigation().moveTo(memoryX + Math.cos(angle) * radius, memoryY,
                             memoryZ + Math.sin(angle) * radius, 0.92D);
                 }
-                if (searchTicks > 90) {
+                if (searchTicks > 240) {
                     hasMemory = false;
                     searchTicks = 0;
                     getNavigation().stop();
@@ -263,6 +263,6 @@ public final class NightmareCreature extends OutlandsGeoMonster {
         feintCooldown = tag.getInt("nightmare_feint_cooldown");
         flankCooldown = tag.getInt("nightmare_flank_cooldown");
         screechCooldown = tag.getInt("nightmare_screech_cooldown");
-        searchTicks = Math.max(0, Math.min(91, tag.getInt("nightmare_search_ticks")));
+        searchTicks = Math.max(0, Math.min(241, tag.getInt("nightmare_search_ticks")));
     }
 }

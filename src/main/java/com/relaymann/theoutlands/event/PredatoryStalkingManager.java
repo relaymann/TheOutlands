@@ -161,7 +161,8 @@ public final class PredatoryStalkingManager {
 
     private static void applyPersonality(Mob mob, Player target, ServerLevel level) {
         Personality profile = personality(mob);
-        if (profile == null || mob.tickCount % 20 != 0 || !mob.getNavigation().isDone()) return;
+        if (profile == null || mob.tickCount % 20 != 0
+                || (!mob.getNavigation().isDone() && mob.tickCount % 60 != 0)) return;
         double distance = mob.distanceToSqr(target);
         if (distance < profile.minimumRange() * profile.minimumRange()
                 || distance > profile.maximumRange() * profile.maximumRange()) return;
@@ -217,7 +218,10 @@ public final class PredatoryStalkingManager {
             }
         }
         if (destination != null && level.isLoaded(BlockPos.containing(destination))) {
-            mob.getNavigation().moveTo(destination.x, destination.y, destination.z, profile.speed());
+            boolean routed = mob.getNavigation().moveTo(destination.x, destination.y, destination.z, profile.speed());
+            if (!routed && profile.style() != Style.OBSERVE && profile.style() != Style.DECOY) {
+                mob.getNavigation().moveTo(target, profile.speed());
+            }
             BEHAVIOR_COOLDOWNS.put(mob.getUUID(), now + profile.cooldown());
         }
     }
