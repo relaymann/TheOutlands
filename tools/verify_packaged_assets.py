@@ -104,7 +104,7 @@ with ZipFile(JARS[0]) as jar:
                         missing_creature_layers.append(event + " -> " + sound_name)
     invalid_textures = []
     texture_hashes = set()
-    for entity in TEXTURES + [f"nightmare/{name}" for name in NIGHTMARE_TEXTURES]:
+    for entity in TEXTURES + tuple(f"nightmare/{name}" for name in NIGHTMARE_TEXTURES):
         texture_path = f"assets/theoutlands/textures/entity/{entity}.png"
         if texture_path not in names:
             continue
