@@ -327,22 +327,36 @@ def audit_once():
         errors.append("intelligence handlers do not consistently ignore canceled actions")
 
     config = read("java/com/relaymann/theoutlands/OutlandsConfig.java")
+    reliability_policy = read("java/com/relaymann/theoutlands/event/EncounterReliabilityPolicy.java")
     required_spawn_rules = [
-        "ENTITY_SPAWN_BALANCE_ENABLED", "new SpawnProfile(250.0D, 1, 1)",
-        "new SpawnProfile(500.0D, 2, 1)", "new SpawnProfile(600.0D, 2, 1)",
-        "new SpawnProfile(750.0D, 3, 1)", "new SpawnProfile(900.0D, 3, 2)",
-        "new SpawnProfile(3_000.0D, 6, 5)", "new SpawnProfile(2_000.0D, 4, 3)",
-        "new SpawnProfile(OutlandsConfig.FEAR_FIRST_APPEARANCE_DISTANCE.get(), 8, 6)",
-        "new SpawnProfile(OutlandsConfig.DEATH_FIRST_APPEARANCE_DISTANCE.get(), 8, 10)",
+        "ENTITY_SPAWN_BALANCE_ENABLED",
+        "EncounterReliabilityPolicy.creatureMinimumDistance(id, false)",
+        "new SpawnProfile(minimumDistance, 1, 1)",
+        "new SpawnProfile(minimumDistance, 2, 2)",
+        "new SpawnProfile(minimumDistance, 3, 1)",
+        "new SpawnProfile(minimumDistance, 4, 3)",
+        "new SpawnProfile(minimumDistance, 6, 5)",
+        "new SpawnProfile(minimumDistance, 8, 6)",
+        "new SpawnProfile(minimumDistance, 8, 10)",
         "int denominator = profile.rarityMultiplier()",
         "threatPoints + profile.threatCost() <= threatBudget",
         "double encounterRadius = nightmare ? 112.0D + pressureTier * 8.0D : 72.0D",
         "NightmareBalancePolicy.entityCap(serverLevel.getDayTime(), distance)",
         "NightmareBalancePolicy.threatBudget(serverLevel.getDayTime(), distance)",
-        "nightmareMinimumSpawnDistance(minimumDistance)", "NightmareMode.isEnabled(serverLevel)"
+        "nightmareMinimumSpawnDistance(minimumDistance)",
+        "NightmareMode.isEnabled(serverLevel)",
+        'case "stalker", "lurker", "dredge" -> 250.0D;',
+        'case "stillborn_statue", "agitated_one", "ceiling_dweller" -> 900.0D;',
+        'case "colossus" -> 3_000.0D;',
+        'case "null", "null_apostle" -> 2_000.0D;',
+        'case "nightmare_hound" -> 500.0D;',
+        'case "nightmare_false_survivor", "cave_jar" -> 750.0D;',
+        'case "hunter", "mimic", "observer", "burrower" -> 500.0D;',
+        'case "howler", "pilgrim" -> 600.0D;',
+        "canSpawnCreatureAtDistance(String creatureId, boolean nightmare, double distance)"
     ]
     for rule in required_spawn_rules:
-        if rule not in placements + config:
+        if rule not in placements + config + reliability_policy:
             errors.append("missing distance/threat spawn rule: " + rule)
     if "MobSpawnType.NATURAL" not in placements or "MobSpawnType.CHUNK_GENERATION" not in placements:
         errors.append("distance progression does not cover both natural spawn reasons")
