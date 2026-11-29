@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import wave
 
-RATE = 22050
+RATE = 32000
 OUT = os.path.join("src", "main", "resources", "assets", "theoutlands", "sounds")
 RNG = random.Random(20261120)
 
@@ -21,6 +21,11 @@ def make(name, duration, sample_fn):
     fd, wav_path = tempfile.mkstemp(suffix=".wav")
     os.close(fd)
     ogg_path = os.path.join(OUT, name + ".ogg")
+    signature = sum(ord(char) for char in name)
+    pulse_rate = 0.57 + (signature % 11) * 0.043
+    pulse_phase = (signature % 17) * 0.19
+    undertone_base = 30.0 + (signature % 13) * 1.65
+    throat_base = 62.0 + (signature % 17) * 2.1
     try:
         with wave.open(wav_path, "wb") as wav:
             wav.setnchannels(1)
@@ -32,19 +37,19 @@ def make(name, duration, sample_fn):
                 value = sample_fn(t, duration, i, count)
 
                 if not name.startswith("structure_"):
-                    pulse = 0.42 + 0.58 * (0.5 + 0.5 * math.sin(2 * math.pi * 0.73 * t + 0.4))
+                    pulse = 0.46 + 0.54 * (0.5 + 0.5 * math.sin(2 * math.pi * pulse_rate * t + pulse_phase))
                     envelope = min(1.0, t / 0.07) * min(1.0, max(0.0, (duration - t) / 0.24))
-                    warped = 38.0 + 3.2 * math.sin(2 * math.pi * 0.31 * t)
-                    undertone = math.sin(2 * math.pi * warped * t + 0.22 * math.sin(2 * math.pi * 1.1 * t))
-                    throat = math.sin(2 * math.pi * 76.0 * t + 0.35 * math.sin(2 * math.pi * 0.57 * t))
-                    value += envelope * pulse * (0.052 * undertone + 0.018 * throat)
+                    warped = undertone_base + 2.1 * math.sin(2 * math.pi * (0.27 + (signature % 5) * 0.035) * t)
+                    undertone = math.sin(2 * math.pi * warped * t + 0.18 * math.sin(2 * math.pi * (0.8 + (signature % 7) * 0.07) * t))
+                    throat = math.sin(2 * math.pi * throat_base * t + 0.28 * math.sin(2 * math.pi * (0.43 + (signature % 9) * 0.05) * t))
+                    value += envelope * pulse * (0.047 * undertone + 0.014 * throat)
                 value = clamp(value)
                 frames.extend(struct.pack("<h", int(value * 26000)))
             wav.writeframes(frames)
         subprocess.run([
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
             "-i", wav_path, "-ac", "1", "-ar", str(RATE),
-            "-c:a", "libvorbis", "-q:a", "2", ogg_path
+            "-c:a", "libvorbis", "-q:a", "4", ogg_path
         ], check=True)
     finally:
         if os.path.exists(wav_path):
