@@ -534,10 +534,12 @@ public final class NightmareModeManager {
 
     @SubscribeEvent
     public static void onGameModeChange(PlayerEvent.PlayerChangeGameModeEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)
-                || !NightmareMode.isEnabled(player.serverLevel())) return;
-        if (player.isAlive() && (event.getNewGameMode() == net.minecraft.world.level.GameType.CREATIVE
-                || event.getNewGameMode() == net.minecraft.world.level.GameType.SPECTATOR)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var targetMode = event.getNewGameMode();
+        boolean creative = targetMode == net.minecraft.world.level.GameType.CREATIVE;
+        boolean spectator = targetMode == net.minecraft.world.level.GameType.SPECTATOR;
+        if (NightmareEventPolicy.shouldBlockGameModeChange(
+                NightmareMode.isEnabled(player.serverLevel()), player.isAlive(), creative, spectator)) {
             event.setCanceled(true);
         }
     }
