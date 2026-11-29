@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import copy
 import json
 import math
 from pathlib import Path
@@ -17,9 +18,11 @@ FAMILY = {
  "nightmare_watcher":"eldritch","nightmare_hound":"predator","nightmare_wardened":"heavy",
  "nightmare_false_survivor":"humanoid","nightmare_unbound":"eldritch"
 }
+FAMILY_SCALE = {"humanoid":1.0,"predator":1.12,"arthropod":1.08,"heavy":1.24,"eldritch":0.92}
+
 def part(n, parent, pivot, cubes):
     return {"name":n,"parent":parent,"pivot":pivot,"cubes":cubes}
-def cube(o,s,uv=(0,48)):
+def cube(o,s,uv=(0,40)):
     return {"origin":o,"size":s,"uv":list(uv)}
 def anatomy(e):
     p="anatomy_"+e+"_"; f=FAMILY[e]
@@ -523,6 +526,18 @@ def enhance_motion(entity, action, clip, additions, rig_bones):
         left_leg = (leg*.05, leg*.12, leg*.04, leg*.08, leg*.03, leg*.07, leg*.05)
         right_leg = (leg*.08, leg*.03, leg*.09, leg*.04, leg*.1, leg*.05, leg*.08)
         jaw_track = (0, jaw*.025, 0, jaw*.07, jaw*.015, jaw*.045, 0)
+    elif action == "alert":
+        ratios = (0.0, 0.14, 0.29, 0.43, 0.57, 0.79, 1.0)
+        body_pitch = (0, lean*.12, -lean*.08, lean*.3, lean*.06, -lean*.04, 0)
+        body_roll = (0, twist*.12, -twist*.18, twist*.22, -twist*.12, twist*.08, 0)
+        body_pos = ((0,0,0),(0,-bob*.08,0),(0,bob*.04,0),(0,-bob*.12,0),(0,bob*.06,0),(0,-bob*.03,0),(0,0,0))
+        head_pitch = (0, -head*.12, head*.25, -head*.18, head*.12, head*.08, 0)
+        head_yaw = (0, head*.38, -head*.24, head*.45, -head*.35, head*.16, 0)
+        left_arm = (arm*.12, arm*.16, arm*.22, arm*.18, arm*.13, arm*.17, arm*.12)
+        right_arm = (arm*.11, arm*.2, arm*.14, arm*.24, arm*.1, arm*.16, arm*.11)
+        left_leg = (leg*.02, leg*.03, leg*.05, leg*.02, leg*.04, leg*.02, leg*.02)
+        right_leg = (leg*.02, leg*.04, leg*.02, leg*.05, leg*.02, leg*.03, leg*.02)
+        jaw_track = (0, jaw*.035, jaw*.02, jaw*.065, jaw*.015, jaw*.04, 0)
     elif action in ("walk", "sprint"):
         ratios = (0.0, 0.14, 0.29, 0.43, 0.57, 0.79, 1.0)
         pace = 1.0 if action == "walk" else 1.48
@@ -612,6 +627,10 @@ def enhance_motion(entity, action, clip, additions, rig_bones):
             cycle = tuple(math.sin(2.0*math.pi*i/6.0+phase) for i in range(7))
             amplitude = 3.5 + (index % 2) * 1.2
             lift = tuple(max(0.0, math.cos(2.0*math.pi*i/6.0+phase))*.06 for i in range(7))
+        elif action == "alert":
+            cycle = (0.0,.22,-.16,.3,-.12,.08,0.0)
+            amplitude = 6.0 + (index % 2) * 1.5
+            lift = (0.0,.015,.01,.025,.01,.015,0.0)
         elif action in ("walk","sprint"):
             cycle = tuple(math.sin(2.0*math.pi*i/6.0+phase) for i in range(7))
             amplitude = (22.0 if action == "walk" else 34.0) * (1.0 + index*.035)
@@ -633,6 +652,9 @@ def enhance_motion(entity, action, clip, additions, rig_bones):
         if action == "idle":
             wave = tuple(math.sin(2.0*math.pi*i/6.0+phase_offset+side*.7) for i in range(7))
             amplitude = 5.5
+        elif action == "alert":
+            wave = (0.0,.35,-.28,.52,-.22,.12,0.0)
+            amplitude = 8.0
         elif action in ("walk","sprint"):
             wave = tuple(math.sin(2.0*math.pi*i/6.0+phase_offset+side*.7) for i in range(7))
             amplitude = 11.0 if action == "walk" else 18.0
@@ -651,6 +673,9 @@ def enhance_motion(entity, action, clip, additions, rig_bones):
         detail = 1.0 + profile_seed*.025
         if any(token in local for token in ("eye","lens","optic")):
             values = (0, -22*side, 17*side, -12*side, 24*side, -7*side, 0)
+        elif action == "alert":
+            amp = (8.0 if any(token in local for token in ("eye","optic","tendril","cord","cable","tail","robe","sac","gill","mantle","hood")) else 4.2) * detail
+            values = (0, amp*.45*side, -amp*.7*side, amp*.82*side, -amp*.4*side, amp*.22*side, 0)
         elif action == "idle":
             amp = (5.5 if any(token in local for token in ("tendril","cord","cable","tail","robe","sac","gill","mantle","hood")) else 2.1) * detail
             values = (0, amp*side, -amp*.55, amp*.82*side, -amp*.35, amp*.42*side, 0)
@@ -786,6 +811,15 @@ def main():
         data=json.loads(src.read_text(encoding="utf-8"))
         rig=data["minecraft:geometry"][0]
         additions=anatomy(e)+sculpt(e,rig)
+        scale=FAMILY_SCALE[FAMILY[e]]
+        for feature in additions:
+            pivot=feature.get("pivot",[0,0,0])
+            for geometry in feature.get("cubes",[]):
+                origin=geometry["origin"]
+                size=geometry["size"]
+                for axis in (0,2):
+                    origin[axis]=round(pivot[axis]+(origin[axis]-pivot[axis])*scale,4)
+                    size[axis]=round(size[axis]*scale,4)
         names={b["name"] for b in rig["bones"]}
         rig["bones"].extend(b for b in additions if b["name"] not in names)
         reflect_rig(rig)
@@ -796,7 +830,15 @@ def main():
     src=SRC/"animations/entity/outlands_monster.animation.json"
     anim=json.loads(src.read_text(encoding="utf-8"))["animations"]
     for e in IDS:
-        for action in ("idle","walk","sprint","attack","death"):
+        idle_name="animation.outlands.idle_"+e
+        alert_name="animation.outlands.alert_"+e
+        if idle_name not in anim:
+            raise SystemExit("Missing idle animation template "+idle_name)
+        if alert_name not in anim:
+            anim[alert_name]=copy.deepcopy(anim[idle_name])
+        anim[alert_name]["loop"]=True
+    for e in IDS:
+        for action in ("idle","walk","sprint","attack","death","alert"):
             name="animation.outlands."+action+"_"+e
             if name not in anim: raise SystemExit("Missing required animation "+name)
             clip=anim[name]; duration=float(clip.get("animation_length",1))
@@ -853,6 +895,6 @@ def main():
     dest=OUT/"animations/entity/outlands_monster.animation.json"
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps({"format_version":"1.8.0","animations":anim},indent=2)+"\n",encoding="utf-8")
-    print("Generated unique anatomy for 24 creatures and articulated all 120 creature-specific clips.")
+    print("Generated unique anatomy for 24 creatures and articulated all 144 creature-specific clips.")
 
 if __name__=="__main__": main()

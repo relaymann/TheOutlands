@@ -76,12 +76,21 @@ for entity in IDS:
     for bone in rig["bones"]:
         for cube_data in bone.get("cubes",[]):
             if any(value<=0 for value in cube_data["size"]): raise SystemExit("%s has a non-positive cube"%entity)
+            uv=cube_data.get("uv")
+            if isinstance(uv,list):
+                if len(uv)!=2: raise SystemExit("%s has a malformed cube UV"%entity)
+                u,v=map(float,uv)
+                sx,sy,sz=map(float,cube_data["size"])
+                uv_width=2*(sx+sz)
+                uv_height=sy+2*sz
+                if u<0 or v<0 or u+uv_width>rig["description"]["texture_width"]+1e-6 or v+uv_height>rig["description"]["texture_height"]+1e-6:
+                    raise SystemExit("%s bone %s cube UV exceeds its texture atlas"%(entity,bone["name"]))
             if bone["name"].startswith("anatomy_"+entity+"_"):
                 uv=cube_data.get("uv",[0,0])
                 if len(uv)<2 or uv[0]<0 or uv[1]<0 or uv[0]>=rig["description"]["texture_width"] or uv[1]>=rig["description"]["texture_height"]:
                     raise SystemExit("%s has an out-of-atlas anatomical UV on %s"%(entity,bone["name"]))
     sets[entity]=anatomy
-    for action in ("idle","walk","sprint","attack","death"):
+    for action in ("idle","walk","sprint","attack","death","alert"):
         clip=animations.get("animation.outlands."+action+"_"+entity)
         if not clip: raise SystemExit("Missing "+action+" clip for "+entity)
         missing=anatomy-set(clip.get("bones",{}))
@@ -102,11 +111,28 @@ for entity in IDS:
             raise SystemExit("%s %s lacks body weight transfer"% (entity,action))
         if action=="death" and abs(float(list(body_position.values())[-1][1]))<0.5:
             raise SystemExit("%s death lacks a final collapse pose"%entity)
+        if action=="alert":
+            if clip.get("loop") is not True:
+                raise SystemExit("%s alert is not a looping awareness pose"%entity)
+            for bone_name in anatomy:
+                track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
+                moving=any(isinstance(value,list) and any(abs(float(v))>0 for v in value[:3]) for value in track.values())
+                if not moving: raise SystemExit("%s alert has a static anatomy bone: %s"%(entity,bone_name))
         if entity in ("burrower","dredge","howler","nightmare_hound","cave_jar","ceiling_dweller","mimic","death","almighty","colossus","fear","null","null_apostle","nightmare_unbound","nightmare_wardened","nightmare_watcher") and action in ("sprint","attack"):
             for bone_name in anatomy:
                 track=clip.get("bones",{}).get(bone_name,{}).get("rotation",{})
                 moving=any(isinstance(value,list) and any(abs(float(v))>0 for v in value[:3]) for value in track.values())
                 if not moving: raise SystemExit("%s %s has a static beast anatomy bone: %s"%(entity,action,bone_name))
+for clip_name,clip in animations.items():
+    duration=float(clip.get("animation_length",0))
+    if duration<=0: raise SystemExit("Invalid animation duration: "+clip_name)
+    for bone_name,channels in clip.get("bones",{}).items():
+        for channel in ("rotation","position","scale"):
+            for key in channels.get(channel,{}):
+                try: time=float(key)
+                except ValueError: raise SystemExit("Invalid keyframe time in "+clip_name)
+                if time<0 or time>duration+0.001:
+                    raise SystemExit("Keyframe outside animation duration: "+clip_name+" "+bone_name)
 shared_clips=[(name,clip) for name,clip in animations.items()
               if not any(name.endswith("_"+entity) for entity in IDS)]
 if not shared_clips: raise SystemExit("Missing shared creature action animations")

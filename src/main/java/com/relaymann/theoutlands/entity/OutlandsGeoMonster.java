@@ -12,6 +12,9 @@ import java.util.Map;
 import com.relaymann.theoutlands.OutlandsConfig;
 import com.relaymann.theoutlands.sound.OutlandsSounds;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -55,12 +58,21 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
         return Map.copyOf(animations);
     }
     private static final Map<String, RawAnimation> IDLE_VARIANTS = buildVariantAnimations("idle", true);
+    private static final Map<String, RawAnimation> ALERT_VARIANTS = buildVariantAnimations("alert", true);
     private static final Map<String, RawAnimation> WALK_VARIANTS = buildVariantAnimations("walk", true);
     private static final Map<String, RawAnimation> SPRINT_VARIANTS = buildVariantAnimations("sprint", true);
     private static final Map<String, RawAnimation> ATTACK_VARIANTS = buildVariantAnimations("attack", false);
     private static final Map<String, RawAnimation> DEATH_VARIANTS = buildVariantAnimations("death", false);
+    private static final EntityDataAccessor<Boolean> DATA_ALERTING = SynchedEntityData.defineId(
+            OutlandsGeoMonster.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int movementSoundCooldown;
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ALERTING, false);
+    }
 
     protected OutlandsGeoMonster(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -88,6 +100,10 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
     private RawAnimation movementAnimation(boolean moving) {
         String id = creatureId();
         if (!moving) {
+            if (getEntityData().get(DATA_ALERTING)) {
+                RawAnimation alert = ALERT_VARIANTS.get(id);
+                if (alert != null) return alert;
+            }
             RawAnimation individualIdle = IDLE_VARIANTS.get(id);
             if (individualIdle != null) return individualIdle;
             if (id.equals("fear")) return HOVER;
@@ -195,6 +211,12 @@ public abstract class OutlandsGeoMonster extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide) {
+            boolean alerting = getTarget() != null && getTarget().isAlive();
+            if (getEntityData().get(DATA_ALERTING) != alerting) {
+                getEntityData().set(DATA_ALERTING, alerting);
+            }
+        }
         if (level().isClientSide || !OutlandsConfig.HORROR_AUDIO_ENABLED.get()) return;
         if (movementSoundCooldown > 0) movementSoundCooldown--;
         if (movementSoundCooldown > 0 || !onGround()
