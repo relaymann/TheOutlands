@@ -101,7 +101,7 @@ public final class OutlandsSpawnEvents {
         boolean bloodMoon = nightmare && NightmareModeManager.isBloodMoonActive(serverLevel);
         int pressureTier = nightmare
                 ? com.relaymann.theoutlands.NightmareBalancePolicy.pressureTier(serverLevel.getDayTime(), distance) : 0;
-        double encounterRadius = nightmare ? 112.0D + pressureTier * 8.0D : 72.0D;
+        double encounterRadius = nightmare ? 144.0D + pressureTier * 12.0D : 88.0D;
         List<Mob> nearby = serverLevel.getEntitiesOfClass(Mob.class,
                 new AABB(pos).inflate(encounterRadius),
                 OutlandsSpawnEvents::isOutlandsCreature);
@@ -113,12 +113,12 @@ public final class OutlandsSpawnEvents {
 
         int maxEntities = nightmare
                 ? com.relaymann.theoutlands.NightmareBalancePolicy.entityCap(serverLevel.getDayTime(), distance)
-                : (distance < 1_000.0D ? 4 : distance < 2_000.0D ? 5
-                : distance < 4_000.0D ? 7 : distance < 7_000.0D ? 8 : 9);
+                : (distance < 1_000.0D ? 7 : distance < 2_000.0D ? 9
+                : distance < 4_000.0D ? 12 : distance < 7_000.0D ? 15 : 18);
         int threatBudget = nightmare
                 ? com.relaymann.theoutlands.NightmareBalancePolicy.threatBudget(serverLevel.getDayTime(), distance)
-                : (distance < 1_000.0D ? 5 : distance < 2_000.0D ? 7
-                : distance < 4_000.0D ? 10 : distance < 7_000.0D ? 13 : 16);
+                : (distance < 1_000.0D ? 10 : distance < 2_000.0D ? 14
+                : distance < 4_000.0D ? 19 : distance < 7_000.0D ? 24 : 30);
         if (bloodMoon) {
             maxEntities += 5;
             threatBudget += 12;

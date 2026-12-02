@@ -19,19 +19,19 @@ public final class NightmareBalancePolicy {
     public static double nightmareMinimumSpawnDistance(double normalMinimumDistance) {
         double safeMinimum = Double.isFinite(normalMinimumDistance)
                 ? Math.max(0.0D, normalMinimumDistance) : 0.0D;
-        return Math.max(900.0D, safeMinimum * 0.85D);
+        return Math.max(500.0D, safeMinimum * 0.70D);
     }
 
     public static boolean canStartNightmareSpawnEvent(double distanceFromSpawn) {
-        return Double.isFinite(distanceFromSpawn) && distanceFromSpawn >= 900.0D;
+        return Double.isFinite(distanceFromSpawn) && distanceFromSpawn >= 500.0D;
     }
 
     public static int entityCap(long dayTime, double distanceFromSpawn) {
-        return 12 + pressureTier(dayTime, distanceFromSpawn) * 3;
+        return 18 + pressureTier(dayTime, distanceFromSpawn) * 4;
     }
 
     public static int threatBudget(long dayTime, double distanceFromSpawn) {
-        return 24 + pressureTier(dayTime, distanceFromSpawn) * 8;
+        return 36 + pressureTier(dayTime, distanceFromSpawn) * 12;
     }
 
     public static int scaleEventDelayTicks(int baseDelayTicks, double frequencyMultiplier) {
@@ -55,8 +55,8 @@ public final class NightmareBalancePolicy {
 
     public static int nextEventDelayTicks(long dayTime, double distanceFromSpawn, long randomBits) {
         int tier = pressureTier(dayTime, distanceFromSpawn);
-        int minimum = Math.max(600, 1_500 - tier * 170);
-        int spread = Math.max(720, 2_100 - tier * 240);
+        int minimum = Math.max(300, 900 - tier * 100);
+        int spread = Math.max(300, 900 - tier * 100);
         return minimum + (int) Long.remainderUnsigned(randomBits, spread);
     }
 }

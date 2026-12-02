@@ -228,7 +228,7 @@ public final class NightmareModeManager {
 
     private static void spawnThreats(ServerPlayer player, int count, boolean empowered) {
         List<net.minecraft.world.entity.EntityType<? extends Mob>> threats = threatTypes();
-        int boundedCount = Math.min(2, Math.max(0, count));
+        int boundedCount = Math.min(4, Math.max(0, count));
         int offset = player.getRandom().nextInt(threats.size());
         for (int spawned = 0; spawned < boundedCount; spawned++) {
             boolean success = false;
@@ -256,16 +256,16 @@ public final class NightmareModeManager {
         if (!NightmareBalancePolicy.canStartNightmareSpawnEvent(distanceFromSpawn)
                 || !EncounterReliabilityPolicy.canSpawnCreatureAtDistance(id, true, distanceFromSpawn)) return false;
 
-        int activePack = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(128.0D),
+        int activePack = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(160.0D),
                 candidate -> candidate.isAlive()
                         && candidate.getTags().contains("theoutlands_nightmare_spawn")).size();
-        if (activePack >= 10) return false;
+        if (activePack >= 16) return false;
 
         boolean underground = player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 player.blockPosition().getX(), player.blockPosition().getZ()) - 5.0D;
-        for (int attempt = 0; attempt < 48; attempt++) {
+        for (int attempt = 0; attempt < 72; attempt++) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
-            double radius = 32.0D + player.getRandom().nextDouble() * 24.0D;
+            double radius = 22.0D + player.getRandom().nextDouble() * 20.0D;
             int x = net.minecraft.util.Mth.floor(player.getX() + Math.cos(angle) * radius);
             int z = net.minecraft.util.Mth.floor(player.getZ() + Math.sin(angle) * radius);
             BlockPos column = new BlockPos(x, net.minecraft.util.Mth.floor(player.getY()), z);

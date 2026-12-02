@@ -14,11 +14,11 @@ class NightmareBalancePolicyTest {
 
     @Test
     void nightmareNaturalSpawnsKeepAnOpeningBufferWithoutErasingTerritoryProgression() {
-        assertEquals(900.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(250.0D));
-        assertEquals(1_275.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(1_500.0D));
-        assertEquals(12_750.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(15_000.0D));
-        assertTrue(NightmareBalancePolicy.canStartNightmareSpawnEvent(900.0D));
-        assertFalse(NightmareBalancePolicy.canStartNightmareSpawnEvent(899.9D));
+        assertEquals(500.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(250.0D));
+        assertEquals(1_050.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(1_500.0D));
+        assertEquals(10_500.0D, NightmareBalancePolicy.nightmareMinimumSpawnDistance(15_000.0D));
+        assertTrue(NightmareBalancePolicy.canStartNightmareSpawnEvent(500.0D));
+        assertFalse(NightmareBalancePolicy.canStartNightmareSpawnEvent(499.9D));
         assertFalse(NightmareBalancePolicy.canStartNightmareSpawnEvent(Double.NaN));
     }
 
@@ -64,8 +64,8 @@ class NightmareBalancePolicyTest {
         for (int tier = 0; tier <= 5; tier++) {
             long age = tier == 0 ? 0L : (long) Math.pow(2, tier + 1) * 24_000L;
             int delay = NightmareBalancePolicy.nextEventDelayTicks(age, 0.0D, 123456789L);
-            assertTrue(delay >= 600);
-            assertTrue(delay <= 3_600);
+            assertTrue(delay >= 300);
+            assertTrue(delay <= 1_800);
         }
     }
 }

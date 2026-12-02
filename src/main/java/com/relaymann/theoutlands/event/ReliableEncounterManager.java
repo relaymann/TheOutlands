@@ -62,7 +62,7 @@ public final class ReliableEncounterManager {
                 if (now < next) continue;
                 int nearby = nearbyThreatCount(level, player);
                 if (nearby >= EncounterReliabilityPolicy.nearbyThreatLimit(nightmare)) {
-                    NEXT_ATTEMPT.put(player.getUUID(), now + 400L);
+                    NEXT_ATTEMPT.put(player.getUUID(), now + 200L);
                     continue;
                 }
                 if (spawnEncounter(level, player, nightmare, distance)) {
@@ -77,7 +77,7 @@ public final class ReliableEncounterManager {
     }
 
     private static int nearbyThreatCount(ServerLevel level, ServerPlayer player) {
-        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(80.0D),
+        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(112.0D),
                 ReliableEncounterManager::isOutlandsCreature).size();
     }
 
@@ -104,21 +104,23 @@ public final class ReliableEncounterManager {
                     OutlandsEntities.HOWLER.get(), OutlandsEntities.LURKER.get(),
                     OutlandsEntities.PILGRIM.get());
         }
+        int desiredSpawns = nightmare ? 2 : 1;
+        int spawned = 0;
         int offset = player.getRandom().nextInt(candidates.size());
-        for (int index = 0; index < candidates.size(); index++) {
+        for (int index = 0; index < candidates.size() && spawned < desiredSpawns; index++) {
             EntityType<? extends Mob> type = candidates.get((index + offset) % candidates.size());
             String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
             if (distanceFromSpawn < EncounterReliabilityPolicy.creatureMinimumDistance(id, nightmare)) continue;
-            if (spawnAtLoadedPosition(level, player, type, underground)) return true;
+            if (spawnAtLoadedPosition(level, player, type, underground)) spawned++;
         }
-        return false;
+        return spawned > 0;
     }
 
     private static boolean spawnAtLoadedPosition(ServerLevel level, ServerPlayer player,
                                                  EntityType<? extends Mob> type, boolean underground) {
-        for (int attempt = 0; attempt < 48; attempt++) {
+        for (int attempt = 0; attempt < 72; attempt++) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
-            double radius = 18.0D + player.getRandom().nextDouble() * 14.0D;
+            double radius = 14.0D + player.getRandom().nextDouble() * 18.0D;
             int x = Mth.floor(player.getX() + Math.cos(angle) * radius);
             int z = Mth.floor(player.getZ() + Math.sin(angle) * radius);
             if (!level.hasChunkAt(new BlockPos(x, Mth.floor(player.getY()), z))) continue;
