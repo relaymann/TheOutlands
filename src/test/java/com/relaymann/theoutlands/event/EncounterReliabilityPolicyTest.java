@@ -75,8 +75,8 @@ class EncounterReliabilityPolicyTest {
                 < EncounterReliabilityPolicy.initialDelayTicks(false));
         assertTrue(EncounterReliabilityPolicy.cooldownTicks(true, 0L)
                 < EncounterReliabilityPolicy.cooldownTicks(false, 0L));
-        assertEquals(10, EncounterReliabilityPolicy.nearbyThreatLimit(true));
-        assertEquals(6, EncounterReliabilityPolicy.nearbyThreatLimit(false));
+        assertEquals(12, EncounterReliabilityPolicy.nearbyThreatLimit(true));
+        assertEquals(7, EncounterReliabilityPolicy.nearbyThreatLimit(false));
     }
 
     @Test

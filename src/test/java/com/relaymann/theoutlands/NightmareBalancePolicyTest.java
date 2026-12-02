@@ -64,8 +64,8 @@ class NightmareBalancePolicyTest {
         for (int tier = 0; tier <= 5; tier++) {
             long age = tier == 0 ? 0L : (long) Math.pow(2, tier + 1) * 24_000L;
             int delay = NightmareBalancePolicy.nextEventDelayTicks(age, 0.0D, 123456789L);
-            assertTrue(delay >= 300);
-            assertTrue(delay <= 1_800);
+            assertTrue(delay >= 250);
+            assertTrue(delay <= 1_500);
         }
     }
 }

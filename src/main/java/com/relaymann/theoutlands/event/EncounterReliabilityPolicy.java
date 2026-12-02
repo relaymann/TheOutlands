@@ -42,21 +42,21 @@ public final class EncounterReliabilityPolicy {
     }
 
     public static int initialDelayTicks(boolean nightmare) {
-        return nightmare ? 100 : 300;
+        return nightmare ? 80 : 240;
     }
 
     public static int retryDelayTicks() {
-        return 100;
+        return 80;
     }
 
     public static int cooldownTicks(boolean nightmare, long randomBits) {
-        int base = nightmare ? 600 : 1_800;
-        int spread = nightmare ? 600 : 1_800;
+        int base = nightmare ? 500 : 1_500;
+        int spread = nightmare ? 500 : 1_500;
         return base + (int) Long.remainderUnsigned(randomBits, spread);
     }
 
     public static int nearbyThreatLimit(boolean nightmare) {
-        return nightmare ? 10 : 6;
+        return nightmare ? 12 : 7;
     }
 
     public static boolean shouldAttempt(boolean alive, boolean eligibleMode, boolean inOverworld,

@@ -62,7 +62,7 @@ public final class ReliableEncounterManager {
                 if (now < next) continue;
                 int nearby = nearbyThreatCount(level, player);
                 if (nearby >= EncounterReliabilityPolicy.nearbyThreatLimit(nightmare)) {
-                    NEXT_ATTEMPT.put(player.getUUID(), now + 200L);
+                    NEXT_ATTEMPT.put(player.getUUID(), now + 160L);
                     continue;
                 }
                 if (spawnEncounter(level, player, nightmare, distance)) {
@@ -77,7 +77,7 @@ public final class ReliableEncounterManager {
     }
 
     private static int nearbyThreatCount(ServerLevel level, ServerPlayer player) {
-        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(112.0D),
+        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(120.0D),
                 ReliableEncounterManager::isOutlandsCreature).size();
     }
 

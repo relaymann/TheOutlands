@@ -27,11 +27,11 @@ public final class NightmareBalancePolicy {
     }
 
     public static int entityCap(long dayTime, double distanceFromSpawn) {
-        return 18 + pressureTier(dayTime, distanceFromSpawn) * 4;
+        return 20 + pressureTier(dayTime, distanceFromSpawn) * 4;
     }
 
     public static int threatBudget(long dayTime, double distanceFromSpawn) {
-        return 36 + pressureTier(dayTime, distanceFromSpawn) * 12;
+        return 40 + pressureTier(dayTime, distanceFromSpawn) * 12;
     }
 
     public static int scaleEventDelayTicks(int baseDelayTicks, double frequencyMultiplier) {
@@ -55,7 +55,7 @@ public final class NightmareBalancePolicy {
 
     public static int nextEventDelayTicks(long dayTime, double distanceFromSpawn, long randomBits) {
         int tier = pressureTier(dayTime, distanceFromSpawn);
-        int minimum = Math.max(300, 900 - tier * 100);
+        int minimum = Math.max(250, 750 - tier * 80);
         int spread = Math.max(300, 900 - tier * 100);
         return minimum + (int) Long.remainderUnsigned(randomBits, spread);
     }
