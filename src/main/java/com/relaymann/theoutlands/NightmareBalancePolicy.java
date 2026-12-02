@@ -56,7 +56,7 @@ public final class NightmareBalancePolicy {
     public static int nextEventDelayTicks(long dayTime, double distanceFromSpawn, long randomBits) {
         int tier = pressureTier(dayTime, distanceFromSpawn);
         int minimum = Math.max(250, 750 - tier * 80);
-        int spread = Math.max(300, 900 - tier * 100);
+        int spread = Math.max(250, 750 - tier * 80);
         return minimum + (int) Long.remainderUnsigned(randomBits, spread);
     }
 }
